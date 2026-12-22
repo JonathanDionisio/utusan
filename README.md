@@ -25,6 +25,7 @@ Browsers block ES modules from `file://`, so serve the folder:
 | js/children.js | Children you must fetch: they flee, follow, and escape |
 | js/coins.js | Random coins and bills on the street |
 | js/timer.js | Countdown clock and win/lose decision |
+| js/vehicles.js | Cars and motorbikes: drive, turn at barricades, stun on hit |
 | js/ui.js | Shows dialogs, shop, HUD, toasts |
 | js/tasks.js | Game rules: chores, repeat/cancel, buying, rewards |
 | js/input.js | Keyboard + joystick to a movement vector |

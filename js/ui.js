@@ -1,8 +1,8 @@
 // ui.js: everything that touches the HTML panels (HUD, toast, dialog, shop).
 // It only displays things; the rules of the game live in tasks.js.
-import { GOAL } from './config.js';
-import { state } from './state.js';
 import { $, formatTime } from './utils.js';
+import { GOAL, PRICE } from './config.js';
+import { state } from './state.js';
 
 let toastTimer;
 export function toast(text, ms = 2600) {
@@ -16,7 +16,11 @@ export function toast(text, ms = 2600) {
 export function updateHud() {
   $('sc').textContent = '₱' + state.score;
   const parts = [];
-  if (state.bag) parts.push('Bitbit: ' + state.bag);
+  const carried = [state.bag, ...Object.entries(state.inventory).map(([n, q]) => `${q} ${n.toLowerCase()}`)].filter(Boolean);
+  if (carried.length) parts.push('Bitbit: ' + carried.join(', '));
+  const errand = state.task && state.task.advance;                    // does this chore come with money for buying?
+  $('cash').hidden = !errand;
+  $('cash').textContent = `Pambili ng nag-utos: ₱${state.errandCash}`;
   if (state.following.length) parts.push('Kasama: ' + state.following.join(', '));
   $('bag').textContent = parts.join(' | ');
   $('stat').textContent = state.task ? '💭 Inuulit-ulit mo ang bilin sa isip…' : 'Hanapin ang may “!” sa itaas ng bahay';
@@ -30,26 +34,35 @@ export function showDialog(who, text, buttonLabel, onClose) {
   $('ok').onclick = () => { $('dlg').hidden = true; state.paused = false; if (onClose) onClose(); };
 }
 
-// Show a shop. `onPay(building, chosen)` is called with {itemName: quantity}.
-export function showShop(building, onPay) {
+// Show a shop. handlers.buy / handlers.refund are called with (building, {itemName: quantity}).
+export function showShop(building, handlers, message = '') {
   state.paused = true;
   const qty = {};
   $('shn').textContent = building.name;
-  $('shm').textContent = '';
+  $('shm').textContent = message;
   const list = $('lst');
   list.innerHTML = '';
-  building.store.stock.forEach(item => {
-    qty[item] = 0;
+  const update = () => {                                  // live total of what is selected
+    const total = Object.entries(qty).reduce((sum, [n, q]) => sum + PRICE[n] * q, 0);
+    const errand = state.task && state.task.advance ? `  |  Pambili: ₱${state.errandCash}` : '';
+    $('shw').textContent = `Kabuuan: ₱${total}${errand}  |  Pera mo: ₱${state.score}`;
+  };
+  building.store.stock.forEach(({ name, price }) => {
+    qty[name] = 0;
+    const carrying = state.inventory[name] || 0;
     const row = document.createElement('div');
     row.className = 'row';
-    row.innerHTML = `<span>${item}</span><span><button class="alt">−</button><span class="q">0</span><button class="alt">+</button></span>`;
+    row.innerHTML = `<span>${name} <small>₱${price}${carrying ? ' · dala mo: ' + carrying : ''}</small></span><span><button class="alt">−</button><span class="q">0</span><button class="alt">+</button></span>`;
     const label = row.querySelector('.q');
     const [minus, plus] = row.querySelectorAll('button');
-    minus.onclick = () => label.textContent = qty[item] = Math.max(0, qty[item] - 1);
-    plus.onclick = () => label.textContent = qty[item] = Math.min(9, qty[item] + 1);
+    minus.onclick = () => { label.textContent = qty[name] = Math.max(0, qty[name] - 1); update(); };
+    plus.onclick = () => { label.textContent = qty[name] = Math.min(9, qty[name] + 1); update(); };
     list.appendChild(row);
   });
-  $('pay').onclick = () => onPay(building, Object.fromEntries(Object.entries(qty).filter(([, q]) => q > 0)));
+  const chosen = () => Object.fromEntries(Object.entries(qty).filter(([, q]) => q > 0));
+  $('pay').onclick = () => handlers.buy(building, chosen());
+  $('refund').onclick = () => handlers.refund(building, chosen());
+  update();
   $('shop').hidden = false;
 }
 export const setShopMessage = text => $('shm').textContent = text;

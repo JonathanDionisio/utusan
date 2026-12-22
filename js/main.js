@@ -1,15 +1,17 @@
 // main.js: the entry point. It connects the modules and runs the game loop.
-import { releaseChildren, updateChildren } from './children.js';
-import { updateCoins } from './coins.js';
-import { camera, renderer, scene } from './engine.js';
-import { movePlayer, player, updateEnemies } from './entities.js';
-import { getMoveVector, initInput } from './input.js';
+import { scene, camera, renderer } from './engine.js';
 import { state } from './state.js';
-import { handleInteract, newGiver, updateMark } from './tasks.js';
+import { player, movePlayer, updateEnemies } from './entities.js';
+import { findNearby } from './world.js';
+import { initInput, getMoveVector } from './input.js';
+import { newGiver, handleInteract, updateMark } from './tasks.js';
 import { updateTimer } from './timer.js';
+import { updateCoins } from './coins.js';
+import { updateVehicles } from './vehicles.js';
+import { VEHICLE_STUN } from './config.js';
+import { updateChildren, releaseChildren } from './children.js';
 import { toast, updateHud } from './ui.js';
 import { $ } from './utils.js';
-import { findNearby } from './world.js';
 
 let nearby = null;                       // the building whose door the player is standing at
 const actionButton = $('act');
@@ -36,6 +38,13 @@ function onBite(type) {
   toast((type === 'dog' ? `Kinagat ka ng aso! -₱${loss}` : `Kinuha ng bully ang barya mo! -₱${loss}`) + (lost ? ' Nakawala ang bata!' : ''));
 }
 
+// Called when a car or motorbike hits the player: stun + children let go
+function onVehicleHit(kind) {
+  state.stun = VEHICLE_STUN;
+  const lost = releaseChildren();
+  toast(`Nabangga ka ng ${kind === 'car' ? 'kotse' : 'motor'}! Nadulas ka…` + (lost ? ' Nakawala ang bata!' : ''));
+}
+
 // ---------- the game loop: runs about 60 times a second ----------
 let last = performance.now(), time = 0;
 function loop(now) {
@@ -51,6 +60,7 @@ function loop(now) {
     updateEnemies(dt, time, state.stun > 0, onBite);
     updateCoins(dt, time);
     updateChildren(dt, time);
+    updateVehicles(dt, time, state.stun > 0, onVehicleHit);
     nearby = findNearby(player.x, player.z);
     actionButton.hidden = !nearby;
   } else actionButton.hidden = true;

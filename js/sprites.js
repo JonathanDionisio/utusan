@@ -59,3 +59,40 @@ export function coinTexture(type) {
     }
   });
 }
+
+// Cars and motorbikes. view: 'side' (driving left/right) or 'front' (driving toward/away from the camera).
+// Side views are drawn facing right; the sprite is flipped when the vehicle drives left.
+export function vehicleTexture(kind, view, color) {
+  const [w, h] = { car: { side: [128, 64], front: [80, 64] }, bike: { side: [96, 64], front: [48, 64] } }[kind][view];
+  return makeTexture(w, h, g => {
+    const wheel = (x, y, r) => { g.fillStyle = '#222'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.fillStyle = '#999'; g.beginPath(); g.arc(x, y, r * 0.45, 0, 7); g.fill(); };
+    const glass = '#bfe6ff', lamp = '#ffe66d';
+    if (kind === 'car' && view === 'side') {
+      g.fillStyle = color; g.fillRect(4, 28, 120, 24);
+      g.beginPath(); g.moveTo(26, 28); g.lineTo(40, 8); g.lineTo(88, 8); g.lineTo(104, 28); g.fill();           // cabin
+      g.fillStyle = glass; g.beginPath(); g.moveTo(34, 28); g.lineTo(44, 13); g.lineTo(62, 13); g.lineTo(62, 28); g.fill();
+      g.beginPath(); g.moveTo(68, 28); g.lineTo(68, 13); g.lineTo(86, 13); g.lineTo(96, 28); g.fill();
+      g.fillStyle = lamp; g.fillRect(118, 32, 6, 6);
+      wheel(32, 52, 10); wheel(96, 52, 10);
+    } else if (kind === 'car') {
+      g.fillStyle = color; g.fillRect(8, 24, 64, 28); g.fillRect(16, 6, 48, 22);
+      g.fillStyle = glass; g.fillRect(20, 10, 40, 14);
+      g.fillStyle = lamp; g.fillRect(10, 34, 10, 7); g.fillRect(60, 34, 10, 7);
+      g.fillStyle = '#222'; g.fillRect(6, 46, 12, 16); g.fillRect(62, 46, 12, 16);
+    } else if (view === 'side') {
+      wheel(18, 50, 11); wheel(78, 50, 11);
+      g.fillStyle = color; g.fillRect(28, 34, 38, 10); g.fillRect(66, 24, 5, 22);                                // body + front fork
+      g.fillStyle = '#264653'; g.fillRect(34, 14, 14, 22);                                                       // rider
+      g.fillStyle = '#c68b59'; g.beginPath(); g.arc(42, 8, 8, 0, 7); g.fill();
+      g.fillStyle = '#e63946'; g.beginPath(); g.arc(42, 7, 8, Math.PI, 0); g.fill();                             // helmet
+    } else {
+      g.fillStyle = '#222'; g.fillRect(20, 36, 8, 28);
+      g.fillStyle = color; g.fillRect(14, 28, 20, 10);
+      g.fillStyle = '#264653'; g.fillRect(14, 12, 20, 18);
+      g.fillStyle = '#444'; g.fillRect(8, 24, 32, 3);
+      g.fillStyle = '#c68b59'; g.beginPath(); g.arc(24, 8, 8, 0, 7); g.fill();
+      g.fillStyle = '#e63946'; g.beginPath(); g.arc(24, 7, 8, Math.PI, 0); g.fill();
+      g.fillStyle = lamp; g.fillRect(21, 38, 6, 5);
+    }
+  });
+}

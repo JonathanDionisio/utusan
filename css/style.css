@@ -38,3 +38,6 @@ button.alt{background:var(--line);color:var(--ink)}
 #end h1{margin:0 0 6px;color:var(--acc)}
 #end p{margin:8px 0;line-height:1.45}
 #stars{font-size:34px}
+.row small{opacity:.7}
+#shw{font-weight:700;margin:8px 0 0}
+#cash{font-weight:800;color:#fff;background:#e76f51;border-radius:12px;padding:2px 12px;width:fit-content}

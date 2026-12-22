@@ -3,6 +3,9 @@ import { TIME_LIMIT } from './config.js';
 
 export const state = {
   following: [],   // names of children currently walking with you
+  inventory: {},   // items you carry, e.g. { Suka: 2, Alcohol: 1 }
+  errandCash: 0,   // the giver's money for buying. Kept apart from your own pesos (score)
+  errandSpent: 0,  // how much of it you have already spent (needed for refunds)
   score: 0,        // pesos
   done: 0,         // chores finished (makes the game harder)
   task: null,      // current chore, or null when idle
