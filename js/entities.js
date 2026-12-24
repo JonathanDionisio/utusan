@@ -1,13 +1,21 @@
 // entities.js: things that move: the player, dogs, and bullies.
-import { scene, makeSprite } from './engine.js';
+import { scene, makeSprite, setFlip } from './engine.js';
 import { personTexture, dogTexture } from './sprites.js';
 import { collide, randomRoadPoint } from './world.js';
 import { rand } from './utils.js';
-import { PLAYER_SPEED } from './config.js';
+import { PLAYER_SPEED, PLAYER_SPRITE } from './config.js';
+import { loadSpriteSheet, createAnimator } from './animation.js';
+
+// Use the Aseprite sprite sheet if it exists; otherwise fall back to the kid drawn in code (sprites.js)
+const sheet = await loadSpriteSheet(PLAYER_SPRITE.image, PLAYER_SPRITE.data);
+const playerH = sheet ? PLAYER_SPRITE.height : 2.25;
+const playerW = sheet ? playerH * sheet.frames[0].w / sheet.frames[0].h : 1.5;   // keep the frame's shape
+const FACE = PLAYER_SPRITE.facing === 'left' ? -1 : 1;                           // flip if the art faces left
 
 export const player = {
-  x: 0, z: 10, dir: 1,
-  sprite: makeSprite(personTexture('#e63946', '#1b1b1b', { cap: '#2a9d8f', pants: '#3a5a8c' }), 1.5, 2.25),
+  x: 0, z: 10, dir: 1, face: '', w: playerW, h: playerH,   // face: '' = side view, '_down' = toward the camera, '_up' = away
+  sprite: makeSprite(sheet ? sheet.texture : personTexture('#e63946', '#1b1b1b', { cap: '#2a9d8f', pants: '#3a5a8c' }), playerW, playerH),
+  anim: sheet ? createAnimator(sheet) : null,
 };
 export const enemies = [];
 
@@ -38,8 +46,16 @@ export function movePlayer(dt, time, input, stun) {
     if (Math.abs(ix) > 0.1) player.dir = ix > 0 ? 1 : -1;   // face left or right by flipping the sprite
     collide(player, 0.55);
   }
-  player.sprite.position.set(player.x, 1.12 + (moving ? Math.abs(Math.sin(time * 12)) * 0.14 : 0), player.z); // walking bob
-  player.sprite.scale.x = 1.5 * player.dir;
+  if (moving) player.face = Math.abs(iz) > Math.abs(ix) * 1.2 ? (iz > 0 ? '_down' : '_up') : '';   // remember which way we face
+  if (player.anim) {                                    // animation from the sprite sheet
+    const base = moving ? 'walk' : 'idle';
+    const tag = player.anim.has(base + player.face) ? base + player.face : base;        // walk_up / walk_down only if you drew them
+    player.anim.play(tag);
+    player.anim.update(dt);
+    player.anim.setFlip(tag === base && player.dir * FACE < 0);                          // mirror the side view when walking left (not the front/back views)
+  } else setFlip(player.sprite, player.dir < 0);
+  const bob = !player.anim && moving ? Math.abs(Math.sin(time * 12)) * 0.14 : 0;        // the drawn fallback has no animation, so bob it
+  player.sprite.position.set(player.x, player.h / 2 + bob, player.z);                   // feet on the ground (bottom of the frame)
   player.sprite.material.opacity = stun > 0 && Math.floor(time * 14) % 2 ? 0.4 : 1;  // blink when stunned
 }
 
@@ -63,7 +79,7 @@ export function updateEnemies(dt, time, stunned, onBite) {
     if (Math.abs(vx) > 0.1) e.dir = vx > 0 ? 1 : -1;
     const dog = e.type === 'dog', bob = Math.abs(Math.sin(time * (dog ? 16 : 11))) * (dog ? 0.1 : 0.12);
     e.sprite.position.set(e.x, (dog ? 0.63 : 1.42) + bob, e.z);
-    e.sprite.scale.x = 1.9 * e.dir;
+    setFlip(e.sprite, e.dir < 0);
     if (d < 0.95 && e.cool <= 0 && !stunned) { e.cool = 3.5; onBite(e.type); }
   }
 }

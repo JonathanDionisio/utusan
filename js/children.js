@@ -2,13 +2,13 @@
 // Each child is a tiny state machine with two modes:
 //   'free'      -> wanders, and runs away when you get close; touch it to catch it
 //   'following' -> walks behind you; a bite from a dog/bully sets it back to 'free'
-import { makeSprite, scene } from './engine.js';
-import { player } from './entities.js';
+import { scene, makeSprite, setFlip } from './engine.js';
 import { personTexture } from './sprites.js';
+import { collide, randomRoadPoint, isFree } from './world.js';
+import { player } from './entities.js';
 import { state } from './state.js';
 import { toast, updateHud } from './ui.js';
-import { pick, rand } from './utils.js';
-import { collide, isFree, randomRoadPoint } from './world.js';
+import { rand, pick } from './utils.js';
 
 const kids = [];
 
@@ -93,6 +93,6 @@ export function updateChildren(dt, time) {
       }
     }
     k.sprite.position.set(k.x, 0.86 + (moving ? Math.abs(Math.sin(time * 13)) * 0.12 : 0), k.z);
-    k.sprite.scale.x = 1.15 * k.dir;
+    setFlip(k.sprite, k.dir < 0);
   }
 }
