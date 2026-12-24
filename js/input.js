@@ -4,9 +4,11 @@ import { $ } from './utils.js';
 const keys = {};
 const joy = { x: 0, y: 0 };
 
-export function initInput(onInteract) {
+export function initInput(onInteract, onPause) {
   addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;           // typing a name: do not treat letters as game keys
     keys[e.code] = true;
+    if (e.code === 'Escape' && !e.repeat) onPause();
     if ((e.code === 'KeyE' || e.code === 'Space') && !e.repeat) { e.preventDefault(); onInteract(); }
   });
   addEventListener('keyup', e => keys[e.code] = false);

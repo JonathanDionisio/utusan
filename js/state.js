@@ -15,7 +15,8 @@ export const state = {
   giver: null,     // building of the person with the "!"
   paused: true,    // true while a dialog, shop or the start screen is open
   stun: 0,         // seconds left of being slowed after a bite or a bully
-  won: false,
+  userPaused: false, // true while the Esc pause screen is open
+  goalTime: null,  // seconds it took to reach the goal (null = not reached yet)
   timeLeft: TIME_LIMIT, // seconds left on the clock
   elapsed: 0,      // seconds used so far (for the star rating)
   running: false,  // true after the player presses Simulan

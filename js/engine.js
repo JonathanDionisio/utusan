@@ -49,3 +49,18 @@ export function makeSprite(texture, sx, sy) {
   scene.add(s);
   return s;
 }
+
+// A Sprite ignores a negative scale (its shader uses the scale's length), so scale.x = -1 does NOT mirror it.
+// Instead we mirror the picture itself by reversing the texture's U coordinate.
+export function setFlip(sprite, flipped) {
+  if (!!sprite.userData.flipped === flipped) return;          // nothing to change
+  if (!sprite.userData.ownMap) {                              // give this sprite its own texture copy, so flipping one dog doesn't flip every dog
+    sprite.material.map = sprite.material.map.clone();
+    sprite.material.map.needsUpdate = true;
+    sprite.userData.ownMap = true;
+  }
+  const map = sprite.material.map;
+  map.repeat.x = flipped ? -1 : 1;
+  map.offset.x = flipped ? 1 : 0;
+  sprite.userData.flipped = flipped;
+}

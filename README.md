@@ -6,13 +6,15 @@ A 3D/2D errand game for the browser.
 Browsers block ES modules from `file://`, so serve the folder:
 
     cd pabili-po
-    python3 -m http.server 8000      # then open http://localhost:8000
+    python3 serve.py                 # then open http://localhost:8000
 
-(or use the VS Code "Live Server" extension, or `npx vite`).
+serve.py is a tiny server that tells the browser not to cache files, so new versions always show up.
+If something looks like an old version, hard-refresh once (Ctrl+Shift+R) or use a private window.
 
 ## Where things are
 | File | Job |
 |---|---|
+| serve.py | Local web server with caching turned off |
 | index.html | Page structure: HUD, dialog, shop, start screen |
 | css/style.css | Look of the HTML panels |
 | js/config.js | Data to tweak: stores, names, limits, dialogue lines |
@@ -20,10 +22,14 @@ Browsers block ES modules from `file://`, so serve the folder:
 | js/state.js | The game's memory (score, current chore...) |
 | js/engine.js | Three.js scene, camera, lights, sprite/texture helpers |
 | js/sprites.js | 2D art drawn with canvas code |
+| models/houses.glb | The 3D house designs (6 houses in one file) |
+| js/models.js | Loads the .glb, splits it into houses, merges meshes |
+| js/lib/GLTFLoader.js | Three.js helper that reads .glb files |
 | js/world.js | Buildings, barricades, collision |
 | js/entities.js | Player, dogs, bullies: movement and chasing |
 | js/children.js | Children you must fetch: they flee, follow, and escape |
 | js/coins.js | Random coins and bills on the street |
+| js/scoreboard.js | Saves and loads high scores (localStorage) |
 | js/timer.js | Countdown clock and win/lose decision |
 | js/vehicles.js | Cars and motorbikes: drive, turn at barricades, stun on hit |
 | js/ui.js | Shows dialogs, shop, HUD, toasts |

@@ -41,3 +41,13 @@ button.alt{background:var(--line);color:var(--ink)}
 .row small{opacity:.7}
 #shw{font-weight:700;margin:8px 0 0}
 #cash{font-weight:800;color:#fff;background:#e76f51;border-radius:12px;padding:2px 12px;width:fit-content}
+#board,#pause{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.8);padding:16px}
+#board .card,#pause .card{max-width:440px;width:100%;text-align:center}
+#board h2,#pause h1{margin:0 0 8px;color:var(--acc)}
+table{width:100%;border-collapse:collapse;margin:8px 0 14px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
+th:nth-child(n+3),td:nth-child(n+3){text-align:right}
+#nameInput{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(240px,58vw)}
+#saveBox{margin:10px 0}
+#saveMsg{font-weight:700;min-height:22px}
+#pauseBtn{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));padding:6px 12px;font-size:18px}
