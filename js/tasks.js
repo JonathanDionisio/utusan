@@ -10,21 +10,23 @@ import { spawnChildren, clearChildren, allFollowing } from './children.js';
 import { spawnVehicles, clearVehicles } from './vehicles.js';
 import { state } from './state.js';
 import { showDialog, showShop, setShopMessage, toast, updateHud } from './ui.js';
-import { endGame } from './timer.js';
-import { GOAL, MAX_REPEATS, REPEAT_LINES, PACKAGES, CHILD_NAMES, PRICE, MAX_WRONG_HANDOVERS, WRONG_LINES, ADVANCE_SPARE, UPSET_FRACTION } from './config.js';
+import { checkGoal } from './timer.js';
+import { MAX_REPEATS, REPEAT_LINES, PACKAGES, CHILD_NAMES, PRICE, MAX_WRONG_HANDOVERS, WRONG_LINES, ADVANCE_SPARE, UPSET_FRACTION } from './config.js';
 import { pick, rand } from './utils.js';
 
 // ---------- the "!" marker ----------
 const mark = makeSprite(bangTexture, 1.8, 1.8);
 mark.visible = false;
-export function updateMark(time) { if (mark.visible) mark.position.y = 7.6 + Math.sin(time * 4) * 0.35; }
+let markBase = 7.6;                                 // height of the marker, set above the giver's roof
+export function updateMark(time) { if (mark.visible) mark.position.y = markBase + Math.sin(time * 4) * 0.35; }
 
 export function newGiver() {
   let g;
   do g = pick(houses); while (g === state.giver);   // never the same house twice in a row
   state.giver = g;
   mark.visible = true;
-  mark.position.set(g.x, 7.6, g.doorZ - 1);
+  markBase = g.top + 1.6;
+  mark.position.set(g.x, markBase, g.doorZ - 1);
   updateHud();
 }
 
@@ -118,9 +120,8 @@ function finishTask(building, accepted = {}, upset = false) {
   showDialog(building.name, upset
       ? `Hay naku, ang tagal na! Itong ${sentence(accepted)} na lang ang kukunin ko.${changeText} Heto ang konting barya. +₱${reward}`
       : `Salamat, iho!${changeText} Heto ang barya mo.${state.mistakes ? ' (Medyo nagkamali ka, kaya bawas.)' : ' Ang galing mo!'} +₱${reward}`,
-    'Salamat po!',
-    state.score >= GOAL ? () => endGame(true) : undefined);                    // show the win screen after the dialog closes
-  if (state.score >= GOAL) state.won = true;                                   // freezes the clock right away
+    'Salamat po!');
+  checkGoal();                                                                 // did this reward reach the goal?
   newGiver();
   updateHud();
 }

@@ -3,7 +3,7 @@ export const GOAL = 300;          // pesos needed to "win"
 export const MAX_REPEATS = 2;     // how many times a giver will repeat the instruction
 export const PLAYER_SPEED = 6;
 export const TIME_LIMIT = 300;        // seconds the player has to reach GOAL (5 minutes)
-export const STAR_TIMES = [150, 240];  // finish under these seconds for 3 stars / 2 stars (else 1)
+export const STAR_TIMES = [150, 240];  // reach GOAL under these seconds for 3 / 2 stars (later = 1)
 
 export const STORES = [
   { name: "Tindahan ni Aling Dely", color: 0xe9c46a, stock: [
@@ -27,7 +27,7 @@ export const HOUSE_COLORS = [0xf2cc8f, 0xa8dadc, 0xcdb4db, 0xffafcc, 0xb7e4c7, 0
 export const PACKAGES = ["sulat", "supot ng mangga", "lutong ulam", "plantsadong damit", "tupperware ng kakanin"];
 
 // Spots (x, z) in the middle of vertical streets where a barricade can appear
-export const BARRICADE_SPOTS = [[-10, -20], [-10, 0], [-10, 20], [10, -20], [10, 0], [10, 20]];
+export const BARRICADE_SPOTS = [[-15, -20], [-15, 0], [-15, 20], [15, -20], [15, 0], [15, 20]];
 
 // Index 0 = first repeat, index 1 = last repeat. Add more lines for more personality.
 export const REPEAT_LINES = [
@@ -64,3 +64,16 @@ export const ADVANCE_SPARE = 5;        // extra pesos the giver adds on top of t
 export const MAX_WRONG_HANDOVERS = 2;  // wrong deliveries the NPC explains before losing patience
 export const UPSET_FRACTION = 0.15;    // reward multiplier when the NPC takes only part of the order
 export const WRONG_LINES = ["Teka, parang may mali sa dala mo: ", "Naku, mali pa rin ang dala mo! Pangalawang beses na ito ha. "];
+
+// ---------- scoreboard ----------
+export const NAME_MAX = 10;                 // longest name allowed
+export const MAX_SCORES = 10;               // how many scores are kept
+export const SCORE_KEY = 'pabili-po-scores';  // the name the browser stores them under
+
+// ---------- the player's sprite (made in Aseprite) ----------
+export const PLAYER_SPRITE = {
+  image: 'sprites/player.png',   // the sprite sheet exported from Aseprite
+  data: 'sprites/player.json',   // the JSON exported with it: frame sizes, tags (idle, walk), timing
+  height: 2.25,                  // how tall the player is in the game world; the width follows the frame's shape
+  facing: 'right',               // which way your drawing faces in the sheet; it is flipped for the other direction
+};

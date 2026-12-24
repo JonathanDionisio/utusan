@@ -5,8 +5,8 @@ import { randomRoadPoint, isFree } from './world.js';
 import { player } from './entities.js';
 import { state } from './state.js';
 import { toast, updateHud } from './ui.js';
-import { endGame } from './timer.js';
-import { COIN_TYPES, COIN_MAX, COIN_SPAWN_EVERY, COIN_LIFETIME, GOAL } from './config.js';
+import { checkGoal } from './timer.js';
+import { COIN_TYPES, COIN_MAX, COIN_SPAWN_EVERY, COIN_LIFETIME } from './config.js';
 import { rand } from './utils.js';
 
 const coins = [];              // every coin currently on the ground
@@ -42,7 +42,7 @@ function collect(coin) {
   state.score += coin.type.value;
   updateHud();
   toast('+₱' + coin.type.value, 900);
-  if (state.score >= GOAL && !state.over) endGame(true);   // coins can finish the goal too
+  checkGoal();                                              // coins can reach the goal too
 }
 
 // Called every frame while the game is not paused

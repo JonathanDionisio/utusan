@@ -76,14 +76,35 @@ export function setTimerText(text, low) {
   el.classList.toggle('low', low);       // turns red when time is almost out
 }
 
-export function showEndScreen(won, { score, elapsed, stars }) {
-  state.paused = true;
-  $('dlg').hidden = true; $('shop').hidden = true;   // close anything open underneath
-  $('endTitle').textContent = won ? '🎉 Nakaipon ka na!' : '⏰ Naubusan ng oras!';
-  $('stars').textContent = won ? '⭐'.repeat(stars) : '';
-  $('endText').textContent = won
-    ? `Naabot mo ang ₱${score} sa loob ng ${formatTime(elapsed)}. Kapag mas mabilis, mas maraming bituin!`
-    : `₱${score} pa lang ang naipon mo sa layuning ₱${GOAL}. Subukan ulit!`;
+export function showEndScreen({ score, goalTime, stars }) {
+  state.paused = true; state.userPaused = false;
+  $('dlg').hidden = true; $('shop').hidden = true; $('pauseBtn').hidden = true;   // close anything open underneath
+  $('endTitle').textContent = '⏰ Tapos na ang oras!';
+  $('stars').textContent = '⭐'.repeat(stars);
+  $('endText').textContent = `Naipon mo: ₱${score}. ` + (goalTime === null
+    ? `Hindi mo naabot ang ₱${GOAL} ngayon.`
+    : `Naabot mo ang ₱${GOAL} sa loob ng ${formatTime(goalTime)}.`);
+  $('nameInput').value = ''; $('saveMsg').textContent = ''; $('saveBox').hidden = false;
   $('end').hidden = false;
+  $('nameInput').focus();
 }
-$('again').onclick = () => location.reload();   // simplest restart: reload the page
+
+export const setPauseVisible = on => { $('pause').hidden = !on; };
+
+// Fill the scoreboard table and show it
+export function showScoreboard(entries) {
+  const body = $('boardBody');
+  body.innerHTML = '';
+  if (!entries.length) body.innerHTML = '<tr><td colspan="4">Wala pang naka-save. Maglaro ka na!</td></tr>';
+  entries.forEach((e, i) => {
+    const row = document.createElement('tr');
+    [i + 1, e.name, '₱' + e.score, e.goalTime == null ? '—' : formatTime(e.goalTime)].forEach(value => {
+      const cell = document.createElement('td');
+      cell.textContent = value;                              // textContent (not innerHTML) keeps names harmless
+      row.appendChild(cell);
+    });
+    body.appendChild(row);
+  });
+  $('board').hidden = false;
+}
+export const hideScoreboard = () => { $('board').hidden = true; };

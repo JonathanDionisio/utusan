@@ -7,8 +7,9 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <!-- HUD: score and status text, updated by js/ui.js -->
+  <!-- HUD: score, errand money, timer and status text, updated by js/ui.js -->
   <div id="hud"><div id="sc">₱0</div><div id="cash" hidden></div><div id="timer">⏱ 5:00</div><small>Layunin: ₱300</small><div id="stat"></div><div id="bag"></div></div>
+  <button id="pauseBtn" class="alt" hidden>⏸</button>
   <div id="toast" hidden></div>
 
   <!-- Dialog box used for every conversation -->
@@ -20,20 +21,35 @@
     <button id="pay">Bilhin</button> <button id="refund" class="alt">Isauli</button> <button id="out" class="alt">Umalis</button>
   </div>
 
-  <!-- End screen: shown by ui.js when you win or time runs out -->
-  <div id="end" hidden><div class="card"><h1 id="endTitle"></h1><div id="stars"></div><p id="endText"></p><button id="again">Maglaro ulit</button></div></div>
+  <!-- End screen: shown when the timer runs out. Save your score here. -->
+  <div id="end" hidden><div class="card">
+    <h1 id="endTitle"></h1><div id="stars"></div><p id="endText"></p>
+    <div id="saveBox"><input id="nameInput" maxlength="10" placeholder="Pangalan (hanggang 10)" autocomplete="off"> <button id="save">I-save</button></div>
+    <p id="saveMsg"></p>
+    <button id="again">Maglaro ulit</button> <button id="boardBtn2" class="alt">Scoreboard</button> <button id="menuBtn" class="alt">Menu</button>
+  </div></div>
 
   <button id="act" hidden></button>
   <div id="stick"><i id="knob"></i></div>
 
+  <!-- Main menu: the first thing you see -->
   <div id="start"><div class="card"><h1>Pabili Po!</h1>
     <p>Ikaw ang batang laging inuutusan sa kapitbahayan. Walang listahan, walang paalala sa screen. Pakinggan nang mabuti ang bilin at ulit-ulitin sa isip!</p>
-    <p><b>Kontrol:</b> WASD / arrow keys, <b>E</b> o Space para kausapin o pumasok. Sa phone: joystick at button.</p>
-    <p>Iwasan ang mga aso, bully, kotse at motor. May mga saradong kalsada, kaya maghanap ng ibang daan. Abutin ang ₱300 sa loob ng 5 minuto. Mas mabilis, mas maraming bituin! Pulutin ang mga baryang nakakalat sa kalsada para dagdag pera.</p>
-    <button id="go">Simulan</button></div></div>
+    <p><b>Kontrol:</b> WASD / arrow keys, <b>E</b> o Space para kausapin o pumasok, <b>Esc</b> para mag-pause. Sa phone: joystick at ang E sa itaas ng ulo mo.</p>
+    <p>Kumita ng pinakamaraming piso sa loob ng 5 minuto. Pulutin ang mga barya at iwasan ang aso, bully, kotse at motor. Abutin ang ₱300 nang mabilis para sa bituin!</p>
+    <button id="go">Maglaro</button> <button id="boardBtn" class="alt">Scoreboard</button></div></div>
+
+  <!-- Scoreboard and pause screens sit on top of everything else -->
+  <div id="board" hidden><div class="card"><h2>Scoreboard</h2>
+    <table><thead><tr><th>#</th><th>Pangalan</th><th>Pera</th><th>Oras sa ₱300</th></tr></thead><tbody id="boardBody"></tbody></table>
+    <button id="boardClose">Bumalik</button></div></div>
+  <div id="pause" hidden><div class="card"><h1>Naka-pause</h1><p>Nakatigil ang oras.</p>
+    <button id="resume">Ituloy (Esc)</button> <button id="quit" class="alt">Menu</button></div></div>
 
   <!-- Three.js is loaded as a normal script and becomes the global THREE -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Reads .glb 3D models (copy of three r128 examples/js/loaders/GLTFLoader.js) -->
+  <script src="js/lib/GLTFLoader.js"></script>
   <!-- Our own code is ES modules; main.js imports all the others -->
   <script type="module" src="js/main.js"></script>
 </body>

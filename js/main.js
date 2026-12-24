@@ -8,25 +8,54 @@ import { newGiver, handleInteract, updateMark } from './tasks.js';
 import { updateTimer } from './timer.js';
 import { updateCoins } from './coins.js';
 import { updateVehicles } from './vehicles.js';
-import { VEHICLE_STUN } from './config.js';
+import { VEHICLE_STUN, NAME_MAX } from './config.js';
+import { loadScores, saveScore } from './scoreboard.js';
 import { updateChildren, releaseChildren } from './children.js';
-import { toast, updateHud } from './ui.js';
+import { toast, updateHud, setPauseVisible, showScoreboard, hideScoreboard } from './ui.js';
 import { $ } from './utils.js';
 
 let nearby = null;                       // the building whose door the player is standing at
 const actionButton = $('act');
 actionButton.textContent = 'E';          // just the key letter; it floats above the player
 
-initInput(() => handleInteract(nearby)); // E / Space
+initInput(() => { if (!state.userPaused) handleInteract(nearby); }, togglePause);   // E / Space, Esc
 actionButton.onclick = () => handleInteract(nearby);
 
-$('go').onclick = () => {
+function startGame() {
   $('start').hidden = true;
+  $('pauseBtn').hidden = false;
   state.paused = false;
   state.running = true;                  // the clock starts now
   newGiver();
   toast('Maghanap ng bahay na may “!” at kausapin ito.', 4000);
+}
+$('go').onclick = startGame;
+
+// ---------- Esc pause: freezes the world AND the clock ----------
+function togglePause() {
+  if (!state.running || state.over) return;          // only during a round
+  state.userPaused = !state.userPaused;
+  setPauseVisible(state.userPaused);
+}
+$('pauseBtn').onclick = $('resume').onclick = togglePause;
+
+// ---------- menu buttons, scoreboard and saving ----------
+function restart(autoplay) {                         // reloading is the simplest full reset
+  try { if (autoplay) sessionStorage.setItem('autoplay', '1'); } catch { /* ignore */ }
+  location.reload();
+}
+$('again').onclick = () => restart(true);            // straight into a new round
+$('menuBtn').onclick = $('quit').onclick = () => restart(false);   // back to the main menu
+$('boardBtn').onclick = $('boardBtn2').onclick = () => showScoreboard(loadScores());
+$('boardClose').onclick = hideScoreboard;
+
+$('save').onclick = () => {
+  const name = $('nameInput').value.trim().slice(0, NAME_MAX) || 'Bata';   // max 10 letters, never empty
+  saveScore({ name, score: state.score, goalTime: state.goalTime });
+  $('saveBox').hidden = true;                        // one save per round
+  $('saveMsg').textContent = `Na-save na ang score ni ${name}!`;
 };
+$('nameInput').onkeydown = e => { if (e.key === 'Enter') $('save').click(); };
 
 // Called when a dog or bully catches the player
 function onBite(type) {
@@ -52,6 +81,8 @@ function loop(now) {
   const dt = Math.min(0.05, (now - last) / 1000);       // seconds since last frame (capped)
   last = now; time += dt;
 
+  if (state.userPaused) { renderer.render(scene, camera); return; }   // Esc pause: nothing moves
+
   updateTimer(dt);                                      // the clock keeps running during dialogs
 
   if (!state.paused) {
@@ -67,8 +98,8 @@ function loop(now) {
 
   updateMark(time);
   // Camera glides toward a spot behind and above the player
-  camera.position.lerp(new THREE.Vector3(player.x, 15, player.z + 12), 0.12);
-  camera.lookAt(camera.position.x, 0, camera.position.z - 12.5);
+  camera.position.lerp(new THREE.Vector3(player.x, 16, player.z + 10), 0.12);
+  camera.lookAt(camera.position.x, 0, camera.position.z - 10.5);
 
   // Float the "E" prompt above the player's head: project a 3D point to screen pixels
   if (!actionButton.hidden) {
@@ -81,3 +112,5 @@ function loop(now) {
 }
 updateHud();
 requestAnimationFrame(loop);
+
+try { if (sessionStorage.getItem('autoplay')) { sessionStorage.removeItem('autoplay'); startGame(); } } catch { /* ignore */ }
