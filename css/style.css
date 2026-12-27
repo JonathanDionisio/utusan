@@ -5,9 +5,14 @@
 [hidden]{display:none!important}
 html,body{margin:0;height:100%;overflow:hidden;background:#9bd4f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);touch-action:none}
 canvas{display:block}
-.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 18px;background:var(--acc);color:#fff;cursor:pointer}
-button.alt{background:var(--line);color:var(--ink)}
+.card{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.3)}
+button,.btn{font:inherit;font-weight:800;border:0;border-bottom:4px solid rgba(0,0,0,.28);border-radius:12px;padding:10px 18px;background:var(--acc);color:#fff;cursor:pointer;transition:transform .12s,filter .12s}
+button:hover,.btn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+button:active,.btn:active{transform:translateY(2px);border-bottom-width:2px}
+button:focus-visible,.btn:focus-visible{outline:3px solid #ffd166;outline-offset:2px}
+a.btn{display:inline-block;text-decoration:none;text-align:center}
+#act:hover,#act:active{transform:translate(-50%,-100%)}
+button.alt,.btn.alt{background:var(--line);color:var(--ink)}
 #hud{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:6px;pointer-events:none;max-width:70vw}
 #sc{font-size:28px;font-weight:800;color:#fff;background:#2a9d8f;border-radius:12px;padding:4px 14px;width:fit-content}
 #hud small,#stat,#bag{background:rgba(0,0,0,.45);color:#fff;border-radius:10px;padding:3px 10px;width:fit-content;font-size:13px}
@@ -25,31 +30,13 @@ button.alt{background:var(--line);color:var(--ink)}
 @keyframes hop{50%{margin-top:-6px}}
 #stick{position:fixed;left:22px;bottom:calc(30px + env(safe-area-inset-bottom,0px));width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.3);border:2px solid rgba(255,255,255,.6);touch-action:none}
 #knob{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.85)}
-#start{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.7);padding:16px}
-#start .card{max-width:460px;text-align:center}
-#start h1{margin:0 0 6px;font-size:38px;color:var(--acc)}
-#start p{margin:8px 0;line-height:1.45}
 /* Hide the on-screen joystick on devices with a mouse */
 @media (hover:hover) and (pointer:fine){#stick{display:none}}
 #timer{font-size:22px;font-weight:800;color:#fff;background:#264653;border-radius:12px;padding:2px 14px;width:fit-content;font-variant-numeric:tabular-nums}
 #timer.low{background:#d62828}
-#end{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.75);padding:16px}
-#end .card{max-width:420px;text-align:center}
-#end h1{margin:0 0 6px;color:var(--acc)}
-#end p{margin:8px 0;line-height:1.45}
-#stars{font-size:34px}
 .row small{opacity:.7}
 #shw{font-weight:700;margin:8px 0 0}
 #cash{font-weight:800;color:#fff;background:#e76f51;border-radius:12px;padding:2px 12px;width:fit-content}
-#board,#pause{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(20,30,40,.8);padding:16px}
-#board .card,#pause .card{max-width:440px;width:100%;text-align:center}
-#board h2,#pause h1{margin:0 0 8px;color:var(--acc)}
-table{width:100%;border-collapse:collapse;margin:8px 0 14px}
-th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:left}
-th:nth-child(n+3),td:nth-child(n+3){text-align:right}
-#nameInput{font:inherit;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);width:min(240px,58vw)}
-#saveBox{margin:10px 0}
-#saveMsg{font-weight:700;min-height:22px}
 #pauseBtn{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));padding:6px 12px;font-size:18px}
 #dlg{display:flex;gap:12px;align-items:flex-end}
 #dlgBody{flex:1;min-width:0}
@@ -57,3 +44,11 @@ th:nth-child(n+3),td:nth-child(n+3){text-align:right}
 #who{display:inline-block;background:var(--acc);color:#fff;padding:2px 10px;border-radius:8px}
 #shopHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 #shopHead h3{margin:0}
+#muteBtn{position:fixed;right:62px;top:calc(10px + env(safe-area-inset-top,0px));padding:6px 12px;font-size:18px}
+
+/* HUD polish: every chip gets an outline and a soft shadow */
+#sc,#timer,#cash,#stat,#bag,#hud small{border:2px solid rgba(255,255,255,.25);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+#toast{border:2px solid rgba(255,255,255,.2);box-shadow:0 6px 18px rgba(0,0,0,.35);animation:slideDown .22s ease-out}
+@keyframes slideDown{from{opacity:0;translate:0 -10px}to{opacity:1;translate:0 0}}
+#dlg,#shop{animation:slideUp .2s ease-out}
+@keyframes slideUp{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
