@@ -1,0 +1,82 @@
+/* screens.css: the main menu, the panels (how to play, about, scoreboard) and the pause and end screens. */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;overflow-y:auto;z-index:40}
+.scrim{background:rgba(10,15,30,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}   /* dim + blur whatever is behind */
+#end{z-index:44} #pause{z-index:45} #start{z-index:50} #how,#about,#board{z-index:60}
+
+/* ---------- panels ---------- */
+.panel{position:relative;margin:auto;width:min(440px,100%);background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:24px;padding:22px 22px 18px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,255,255,.35);animation:pop .3s cubic-bezier(.2,1.3,.4,1)}
+.panel.wide{width:min(520px,100%)}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.9)}to{opacity:1;transform:none}}
+.panel h2{margin:0 0 4px;font-size:28px;color:var(--acc)}
+.panel .icon{font-size:44px;line-height:1;margin-bottom:6px}
+.panel p{line-height:1.5;margin:8px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.actions.stack{flex-direction:column;align-items:stretch}
+.actions .big{font-size:18px;padding:13px 18px}
+.stats{display:flex;gap:8px;margin:14px 0 4px}
+.stats div{flex:1;background:rgba(127,127,127,.14);border-radius:14px;padding:9px 6px}
+.stats small{display:block;opacity:.7;font-size:12px}
+.stats b{font-size:22px;font-variant-numeric:tabular-nums}
+
+/* ---------- main menu ---------- */
+#start{flex-direction:column;overflow:hidden;background:linear-gradient(#ffd27a 0%,#ff9a5c 36%,#e5566d 68%,#5b3a8c 100%)}   /* opaque: nothing of the game shows through */
+#start .sun{position:absolute;left:50%;top:10%;width:min(52vw,420px);aspect-ratio:1;border-radius:50%;translate:-50% 0;background:radial-gradient(circle,#fff6c9 0,#ffe27a 42%,rgba(255,226,122,0) 70%);animation:glow 5s ease-in-out infinite}
+@keyframes glow{50%{transform:scale(1.08);opacity:.85}}
+.coin{position:absolute;top:-60px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:calc(var(--s)*.5);color:#a86a10;background:radial-gradient(circle at 30% 30%,#fff2a8,#ffc83d 55%,#d9962b);border:2px solid #c98a1a;animation:fall var(--d) linear var(--delay) infinite;opacity:.9}
+@keyframes fall{from{transform:translateY(-10vh) rotateY(0)}to{transform:translateY(120vh) rotateY(720deg)}}
+.skyline{position:absolute;left:0;bottom:0;width:100%;height:24vh;min-height:110px}
+.menu-main{position:relative;z-index:2;margin:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,4vh,34px);text-align:center}
+.logo{margin:0;font-size:clamp(44px,min(13vw,19vh),128px);line-height:1;font-weight:900;color:#ffd166;letter-spacing:2px;text-shadow:0 4px 0 #e76f51,0 8px 0 #9d3b2a,0 16px 26px rgba(0,0,0,.4);user-select:none}
+.logo span{display:inline-block;animation:bob 2.4s ease-in-out infinite;animation-delay:calc(var(--i)*.09s)}
+.logo .gap{width:.28em}
+@keyframes bob{50%{transform:translateY(-9px) rotate(-1.5deg)}}
+.tagline{margin:10px 0 0;color:#fff;font-weight:800;letter-spacing:.18em;text-transform:uppercase;font-size:clamp(11px,2.2vw,16px);text-shadow:0 2px 6px rgba(0,0,0,.4)}
+.menu-buttons{display:flex;flex-direction:column;gap:12px;width:min(330px,80vw)}
+.menu-btn{font-size:clamp(15px,2.6vh,19px);padding:13px 20px;border-radius:16px;background:rgba(255,255,255,.92);color:#5b2a1a;border-bottom:5px solid rgba(91,42,26,.35);box-shadow:0 6px 14px rgba(0,0,0,.25);animation:slideIn .5s backwards}
+.menu-btn:nth-child(2){animation-delay:.08s} .menu-btn:nth-child(3){animation-delay:.16s} .menu-btn:nth-child(4){animation-delay:.24s}
+.menu-btn:hover{background:#fff;transform:translateY(-3px) scale(1.04)}
+.menu-btn.primary{background:linear-gradient(#ff8a5c,#e76f51);color:#fff;font-size:clamp(18px,3.4vh,24px);padding:16px 20px;border-bottom-color:rgba(120,30,10,.55);animation:slideIn .5s backwards,pulse 1.8s ease-in-out .6s infinite}
+.menu-btn.primary:hover{background:linear-gradient(#ff9a70,#ee7d5f)}
+@keyframes slideIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{box-shadow:0 6px 14px rgba(0,0,0,.25),0 0 0 8px rgba(255,255,255,.28)}}
+
+/* ---------- how to play and about ---------- */
+.steps{text-align:left;margin:10px 0;padding-left:20px;line-height:1.5}
+.steps li{margin:8px 0}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:14px}
+.keys span{background:rgba(127,127,127,.14);border-radius:10px;padding:7px 8px}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;border:2px solid var(--line);border-bottom-width:4px;border-radius:6px;background:var(--card);font:inherit;font-weight:800;font-size:12px}
+.avatar{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:38px;font-weight:900;color:#fff;background:linear-gradient(135deg,#ff8a5c,#9d4edd);border:4px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.3)}
+.role{font-weight:800;opacity:.75;letter-spacing:.04em}
+
+/* ---------- scoreboard ---------- */
+.board-wrap{max-height:50vh;overflow:auto;border:2px solid var(--line);border-radius:14px;margin-top:10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 8px;text-align:left}
+th{position:sticky;top:0;background:var(--acc);color:#fff;font-size:13px}
+th:nth-child(n+3),td:nth-child(n+3){text-align:right}
+tbody tr:nth-child(even){background:rgba(127,127,127,.1)}
+tbody tr:hover{background:rgba(255,200,61,.18)}
+tr.me{background:rgba(255,200,61,.35)!important;font-weight:800}
+td:first-child{width:44px;text-align:center;font-size:18px}
+
+/* ---------- pause and end ---------- */
+#quitConfirm{background:rgba(214,40,40,.12);border-radius:14px;padding:6px 10px 12px}
+.end-panel{overflow:hidden}
+.end-panel>*:not(.confetti){position:relative;z-index:1}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;top:-30px;font-style:normal;animation:confetti var(--d) linear var(--delay) 1 forwards}
+@keyframes confetti{to{transform:translateY(560px) rotate(540deg);opacity:.2}}
+#stars{display:flex;justify-content:center;gap:6px;margin:4px 0 2px}
+#stars i{font-style:normal;font-size:54px;line-height:1.1;color:rgba(127,127,127,.35)}
+#stars i.on{color:#ffc83d;text-shadow:0 3px 0 #c98a1a,0 0 22px rgba(255,200,61,.8);animation:starPop .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes starPop{from{transform:scale(0) rotate(-120deg);opacity:0}to{transform:none;opacity:1}}
+#endText{font-weight:700}
+#saveBox{margin-top:14px}
+.name-row{display:flex;gap:8px;justify-content:center}
+#nameInput{font:inherit;font-weight:700;padding:10px 12px;border-radius:12px;border:3px solid var(--line);background:var(--card);color:var(--ink);width:min(220px,55vw);text-align:center;outline:none;transition:border-color .15s,box-shadow .15s}
+#nameInput:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(231,111,81,.25)}
+#nameCount{display:block;margin-top:4px;opacity:.6}
+#saveMsg{font-weight:800;min-height:24px;color:var(--acc)}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

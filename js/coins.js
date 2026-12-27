@@ -1,18 +1,18 @@
 // coins.js: random pesos lying on the street. Walk over one to pick it up.
-import { scene, makeSprite } from './engine.js';
-import { coinTexture } from './sprites.js';
-import { randomRoadPoint, isFree } from './world.js';
-import { player } from './entities.js';
-import { state } from './state.js';
-import { toast, updateHud } from './ui.js';
-import { checkGoal } from './timer.js';
-import { COIN_TYPES, COIN_MAX, COIN_SPAWN_EVERY, COIN_LIFETIME } from './config.js';
-import { rand } from './utils.js';
 import { playSound } from './audio.js';
+import { COIN_LIFETIME, COIN_MAX, COIN_SPAWN_EVERY, COIN_TYPES } from './config.js';
+import { makeSprite, scene } from './engine.js';
+import { player } from './entities.js';
+import { coinTexture } from './sprites.js';
+import { state } from './state.js';
+import { checkGoal } from './timer.js';
+import { toast, updateHud } from './ui.js';
+import { rand } from './utils.js';
+import { isFree, randomRoadPoint } from './world.js';
 
 const coins = [];              // every coin currently on the ground
 const textures = new Map();    // one texture per coin type, made once and reused
-let spawnTimer = 0.5;          // seconds until the next spawn
+let spawnTimer = 20;          // seconds until the next spawn
 
 // Choose a coin type; bigger weight = more common
 function weightedType() {

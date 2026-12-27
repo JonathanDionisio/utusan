@@ -1,7 +1,7 @@
 // ui.js: everything that touches the HTML panels (HUD, toast, dialog, shop).
 // It only displays things; the rules of the game live in tasks.js.
 import { $, formatTime } from './utils.js';
-import { GOAL, PRICE } from './config.js';
+import { PRICE, NAME_MAX } from './config.js';
 import { showPortrait } from './portraits.js';
 import { state } from './state.js';
 
@@ -80,29 +80,78 @@ export function setTimerText(text, low) {
   el.classList.toggle('low', low);       // turns red when time is almost out
 }
 
-export function showEndScreen({ score, goalTime, stars }) {
-  state.paused = true; state.userPaused = false;
-  $('dlg').hidden = true; $('shop').hidden = true; $('pauseBtn').hidden = true;   // close anything open underneath
-  $('endTitle').textContent = '⏰ Tapos na ang oras!';
-  $('stars').textContent = '⭐'.repeat(stars);
-  $('endText').textContent = `Naipon mo: ₱${score}. ` + (goalTime === null
-    ? `Hindi mo naabot ang ₱${GOAL} ngayon.`
-    : `Naabot mo ang ₱${GOAL} sa loob ng ${formatTime(goalTime)}.`);
-  $('nameInput').value = ''; $('saveMsg').textContent = ''; $('saveBox').hidden = false;
-  $('end').hidden = false;
-  $('nameInput').focus();
+// ---------- end screen ----------
+const END_MESSAGES = [
+  'Hindi pa naabot ang ₱300 ngayon. Subukan mo ulit, kaya mo iyan!',
+  'Naabot mo ang ₱300. Maganda!',
+  'Magaling! Mabilis mong naabot ang ₱300.',
+  'Pambihira! Ang bilis mo, tunay na batang tindero!',
+];
+
+// Count a number up from 0 so the score feels earned
+function countUp(el, target, ms = 900) {
+  const start = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - start) / ms);
+    el.textContent = '₱' + Math.round(target * (1 - Math.pow(1 - t, 3)));     // fast at first, slowing down
+    if (t < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 
-export const setPauseVisible = on => { $('pause').hidden = !on; };
+// A shower of coins over the end panel (only when you earned at least one star)
+function confetti() {
+  const box = $('confetti');
+  box.innerHTML = '';
+  for (let i = 0; i < 26; i++) {
+    const c = document.createElement('i');
+    c.textContent = i % 3 ? '🪙' : '₱';
+    c.style.cssText = `left:${Math.random() * 100}%;--d:${2.5 + Math.random() * 2.5}s;--delay:${Math.random() * 1.2}s;font-size:${16 + Math.random() * 16}px`;
+    box.appendChild(c);
+  }
+}
 
-// Fill the scoreboard table and show it
-export function showScoreboard(entries) {
+export function showEndScreen({ score, goalTime, stars }) {
+  state.paused = true; state.userPaused = false;
+  $('dlg').hidden = true; $('shop').hidden = true; $('pauseBtn').hidden = true; $('muteBtn').hidden = true;   // close anything open underneath
+  $('endTitle').textContent = '⏰ Tapos na ang oras!';
+  $('endText').textContent = END_MESSAGES[stars];
+  [...$('stars').children].forEach((el, i) => {                              // earned stars pop in one after another
+    el.className = i < stars ? 'on' : '';
+    el.style.animationDelay = (0.5 + i * 0.35) + 's';
+  });
+  $('endGoal').textContent = goalTime === null ? '—' : formatTime(goalTime);
+  $('endChores').textContent = state.done;
+  $('endScore').textContent = '₱0';
+  $('nameInput').value = ''; $('nameCount').textContent = '0/' + NAME_MAX;
+  $('saveMsg').textContent = ''; $('saveBox').hidden = false;
+  $('end').hidden = false;
+  countUp($('endScore'), score);
+  if (stars > 0) confetti(); else $('confetti').innerHTML = '';
+  setTimeout(() => $('nameInput').focus(), 300);
+}
+
+// ---------- pause screen ----------
+export function setPauseVisible(on) {
+  if (on) {
+    $('pauseTime').textContent = formatTime(Math.ceil(state.timeLeft));
+    $('pauseScore').textContent = '₱' + state.score;
+    $('quitConfirm').hidden = true; $('quit').hidden = false;                // always start without the "are you sure" box
+  }
+  $('pause').hidden = !on;
+}
+
+// ---------- scoreboard ----------
+const MEDALS = ['🥇', '🥈', '🥉'];
+// `highlight` = the index of the row to mark as yours (-1 = none)
+export function showScoreboard(entries, highlight = -1) {
   const body = $('boardBody');
   body.innerHTML = '';
   if (!entries.length) body.innerHTML = '<tr><td colspan="4">Wala pang naka-save. Maglaro ka na!</td></tr>';
   entries.forEach((e, i) => {
     const row = document.createElement('tr');
-    [i + 1, e.name, '₱' + e.score, e.goalTime == null ? '—' : formatTime(e.goalTime)].forEach(value => {
+    if (i === highlight) row.className = 'me';
+    [MEDALS[i] || i + 1, e.name, '₱' + e.score, e.goalTime == null ? '—' : formatTime(e.goalTime)].forEach(value => {
       const cell = document.createElement('td');
       cell.textContent = value;                              // textContent (not innerHTML) keeps names harmless
       row.appendChild(cell);
@@ -110,5 +159,6 @@ export function showScoreboard(entries) {
     body.appendChild(row);
   });
   $('board').hidden = false;
+  $('boardClose').focus();
 }
 export const hideScoreboard = () => { $('board').hidden = true; };

@@ -62,9 +62,9 @@ export function playSound(name, { volume = 1 } = {}) {
 
 // Every button press and mouse hover, in one place (no need to touch each button)
 export function wireButtonSounds() {
-  document.addEventListener('click', e => { if (e.target.closest('button')) playSound('click'); });
+  document.addEventListener('click', e => { if (e.target.closest('button, a.btn')) playSound('click'); });
   document.addEventListener('pointerover', e => {
-    const b = e.target.closest('button');
+    const b = e.target.closest('button, a.btn');
     if (b && e.pointerType === 'mouse' && !b.contains(e.relatedTarget)) playSound('hover');   // only when ENTERING the button
   });
 }
