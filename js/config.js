@@ -77,3 +77,34 @@ export const PLAYER_SPRITE = {
   height: 2.25,                  // how tall the player is in the game world; the width follows the frame's shape
   facing: 'right',               // which way your drawing faces in the sheet; it is flipped for the other direction
 };
+
+// ---------- NPC portraits (the faces next to the dialogue box) ----------
+export const PORTRAIT_SHEET = {
+  image: 'sprites/portraits.png',   // all the faces in one picture, made in Aseprite
+  data: 'sprites/portraits.json',   // the JSON exported with it (one Slice or one frame per face)
+  cell: null,                       // no JSON? set [width, height] of one equal-sized face cell, for example [64, 64]
+  size: 96,                         // how tall a face is on screen, in pixels
+};
+// Choose a face for a specific person: the number is the face's position in the sheet, starting at 0.
+export const NPC_PORTRAITS = {
+  // 'Lola Rosa': 4,
+};
+
+// ---------- sound ----------
+// Each sound has a name (used in the code as playSound('coin')) and an optional file in the sounds/ folder.
+// No file? A built-in synthesized sound plays instead, so the game is never silent.
+// volume: 0..1 for this sound.  jitter: random pitch change each time (makes repeated sounds feel natural).
+export const SOUNDS = {
+  click:    { file: 'sounds/click.mp3' },
+  hover:    { file: 'sounds/hover.mp3',     volume: 0.6 },
+  interact: { file: 'sounds/interact.mp3' },
+  step:     { file: 'sounds/step.mp3',      volume: 0.5, jitter: 0.15 },
+  dogBite:  { file: 'sounds/dog-bite.mp3' },
+  bullyHit: { file: 'sounds/bully-hit.mp3' },
+  carHit:   { file: 'sounds/car-hit.mp3' },
+  catchKid: { file: 'sounds/catch-kid.mp3' },
+  coin:     { file: 'sounds/coin.mp3',      jitter: 0.08 },
+  timeUp:   { file: 'sounds/time-up.mp3' },
+};
+export const MUSIC = { file: 'sounds/music.mp3', volume: 0.5 };       // background music (loops)
+export const AUDIO = { master: 0.8, sfx: 1, music: 0.5 };             // overall volume mixer, 0..1

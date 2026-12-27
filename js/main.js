@@ -7,6 +7,8 @@ import { initInput, getMoveVector } from './input.js';
 import { newGiver, handleInteract, updateMark } from './tasks.js';
 import { updateTimer } from './timer.js';
 import { updateCoins } from './coins.js';
+import { updateNpcs } from './npc.js';
+import { playSound, startMusic, pauseAudio, toggleMute, isMuted, wireButtonSounds } from './audio.js';
 import { updateVehicles } from './vehicles.js';
 import { VEHICLE_STUN, NAME_MAX } from './config.js';
 import { loadScores, saveScore } from './scoreboard.js';
@@ -18,7 +20,7 @@ let nearby = null;                       // the building whose door the player i
 const actionButton = $('act');
 actionButton.textContent = 'E';          // just the key letter; it floats above the player
 
-initInput(() => { if (!state.userPaused) handleInteract(nearby); }, togglePause);   // E / Space, Esc
+initInput(() => { if (!state.userPaused) handleInteract(nearby); }, togglePause, toggleSound);   // E / Space, Esc, M
 actionButton.onclick = () => handleInteract(nearby);
 
 function startGame() {
@@ -26,6 +28,8 @@ function startGame() {
   $('pauseBtn').hidden = false;
   state.paused = false;
   state.running = true;                  // the clock starts now
+  $('muteBtn').hidden = false; updateMuteButton();
+  startMusic();                          // starts once the browser allows audio (after a click or key press)
   newGiver();
   toast('Maghanap ng bahay na may “!” at kausapin ito.', 4000);
 }
@@ -36,8 +40,15 @@ function togglePause() {
   if (!state.running || state.over) return;          // only during a round
   state.userPaused = !state.userPaused;
   setPauseVisible(state.userPaused);
+  pauseAudio(state.userPaused);                      // freeze the music and sounds too
 }
 $('pauseBtn').onclick = $('resume').onclick = togglePause;
+
+// ---------- sound ----------
+wireButtonSounds();                                  // every button gets click + hover sounds
+const updateMuteButton = () => { $('muteBtn').textContent = isMuted() ? '🔇' : '🔊'; };
+function toggleSound() { toggleMute(); updateMuteButton(); }
+$('muteBtn').onclick = toggleSound;
 
 // ---------- menu buttons, scoreboard and saving ----------
 function restart(autoplay) {                         // reloading is the simplest full reset
@@ -64,12 +75,14 @@ function onBite(type) {
   state.score -= loss;
   updateHud();
   const lost = releaseChildren();                       // a bite makes the kids run away
+  playSound(type === 'dog' ? 'dogBite' : 'bullyHit');
   toast((type === 'dog' ? `Kinagat ka ng aso! -₱${loss}` : `Kinuha ng bully ang barya mo! -₱${loss}`) + (lost ? ' Nakawala ang bata!' : ''));
 }
 
 // Called when a car or motorbike hits the player: stun + children let go
 function onVehicleHit(kind) {
   state.stun = VEHICLE_STUN;
+  playSound('carHit');
   const lost = releaseChildren();
   toast(`Nabangga ka ng ${kind === 'car' ? 'kotse' : 'motor'}! Nadulas ka…` + (lost ? ' Nakawala ang bata!' : ''));
 }
@@ -84,6 +97,7 @@ function loop(now) {
   if (state.userPaused) { renderer.render(scene, camera); return; }   // Esc pause: nothing moves
 
   updateTimer(dt);                                      // the clock keeps running during dialogs
+  updateNpcs(dt, time);                                 // people idle even while you talk to them
 
   if (!state.paused) {
     state.stun = Math.max(0, state.stun - dt);

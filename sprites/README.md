@@ -16,3 +16,16 @@
    - Meta: tick "Tags"
 5. Put both files in this folder (replace the placeholders) and refresh the game (Ctrl+Shift+R).
    If the files are missing or broken, the game falls back to the sprite drawn in code.
+
+# NPC portraits (the faces beside the dialogue box)
+
+Put all the faces on ONE canvas in Aseprite, then export `portraits.png` and `portraits.json` into this folder.
+Easiest way: use the Slice tool (press S) and drag a slice around each face, then
+File > Export Sprite Sheet > Output: PNG + JSON Data (Array), Meta: tick **Slices**.
+Each slice becomes one portrait, so faces can be different sizes and anywhere on the canvas.
+
+Other ways: export one frame per face (JSON as usual), or set `PORTRAIT_SHEET.cell` in js/config.js to the size of
+one equal-sized cell, for example `[64, 64]`, and the game cuts the picture into a grid and skips empty cells.
+
+Every NPC gets a different face (shuffled each game). To give a person a fixed face, fill in `NPC_PORTRAITS` in js/config.js.
+If the files are missing, the game draws a simple face from each NPC's colors instead.

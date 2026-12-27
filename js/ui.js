@@ -2,6 +2,7 @@
 // It only displays things; the rules of the game live in tasks.js.
 import { $, formatTime } from './utils.js';
 import { GOAL, PRICE } from './config.js';
+import { showPortrait } from './portraits.js';
 import { state } from './state.js';
 
 let toastTimer;
@@ -27,9 +28,11 @@ export function updateHud() {
 }
 
 // Show a conversation. The game pauses until the button is pressed, then `onClose` runs.
-export function showDialog(who, text, buttonLabel, onClose) {
+export function showDialog(npc, text, buttonLabel, onClose) {
   state.paused = true;
-  $('who').textContent = who; $('txt').textContent = text; $('ok').textContent = buttonLabel;
+  $('who').textContent = npc.name;
+  showPortrait($('portrait'), npc);                  // the face beside the box
+  $('txt').textContent = text; $('ok').textContent = buttonLabel;
   $('dlg').hidden = false;
   $('ok').onclick = () => { $('dlg').hidden = true; state.paused = false; if (onClose) onClose(); };
 }
@@ -39,6 +42,7 @@ export function showShop(building, handlers, message = '') {
   state.paused = true;
   const qty = {};
   $('shn').textContent = building.name;
+  showPortrait($('shopPortrait'), building, 64);     // the shopkeeper's face
   $('shm').textContent = message;
   const list = $('lst');
   list.innerHTML = '';

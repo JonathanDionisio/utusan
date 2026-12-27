@@ -8,6 +8,7 @@ import { toast, updateHud } from './ui.js';
 import { checkGoal } from './timer.js';
 import { COIN_TYPES, COIN_MAX, COIN_SPAWN_EVERY, COIN_LIFETIME } from './config.js';
 import { rand } from './utils.js';
+import { playSound } from './audio.js';
 
 const coins = [];              // every coin currently on the ground
 const textures = new Map();    // one texture per coin type, made once and reused
@@ -40,6 +41,7 @@ function removeCoin(i) {
 
 function collect(coin) {
   state.score += coin.type.value;
+  playSound('coin');
   updateHud();
   toast('+₱' + coin.type.value, 900);
   checkGoal();                                              // coins can reach the goal too

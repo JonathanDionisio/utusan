@@ -1,0 +1,45 @@
+{ "frames": [
+   {
+    "filename": "dsgsdfgsd.aseprite",
+    "frame": { "x": 0, "y": 0, "w": 1000, "h": 1000 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 1000, "h": 1000 },
+    "sourceSize": { "w": 1000, "h": 1000 },
+    "duration": 100
+   }
+ ],
+ "meta": {
+  "app": "https://www.aseprite.org/",
+  "version": "1.3.18.7-x64",
+  "image": "portraits.png",
+  "format": "RGBA8888",
+  "size": { "w": 1000, "h": 1000 },
+  "scale": "1",
+  "frameTags": [
+  ],
+  "layers": [
+   { "name": "Layer 1", "opacity": 255, "blendMode": "normal" }
+  ],
+  "slices": [
+   { "name": "Slice 18", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 622, "y": 118, "w": 78, "h": 105 } }] },
+   { "name": "Slice 17", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 524, "y": 112, "w": 77, "h": 111 } }] },
+   { "name": "Slice 16", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 429, "y": 117, "w": 83, "h": 105 } }] },
+   { "name": "Slice 15", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 336, "y": 126, "w": 78, "h": 94 } }] },
+   { "name": "Slice 14", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 227, "y": 112, "w": 93, "h": 109 } }] },
+   { "name": "Slice 13", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 137, "y": 114, "w": 76, "h": 104 } }] },
+   { "name": "Slice 12", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 36, "y": 119, "w": 85, "h": 99 } }] },
+   { "name": "Slice 11", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 847, "y": 29, "w": 68, "h": 80 } }] },
+   { "name": "Slice 10", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 769, "y": 30, "w": 60, "h": 78 } }] },
+   { "name": "Slice 9", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 690, "y": 28, "w": 59, "h": 78 } }] },
+   { "name": "Slice 8", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 610, "y": 31, "w": 60, "h": 75 } }] },
+   { "name": "Slice 7", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 519, "y": 27, "w": 67, "h": 77 } }] },
+   { "name": "Slice 6", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 439, "y": 26, "w": 67, "h": 78 } }] },
+   { "name": "Slice 5", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 361, "y": 25, "w": 63, "h": 82 } }] },
+   { "name": "Slice 4", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 286, "y": 21, "w": 62, "h": 86 } }] },
+   { "name": "Slice 3", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 208, "y": 24, "w": 65, "h": 81 } }] },
+   { "name": "Slice 2", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 133, "y": 23, "w": 62, "h": 82 } }] },
+   { "name": "Slice 1", "color": "#0000ffff", "keys": [{ "frame": 0, "bounds": {"x": 24, "y": 20, "w": 108, "h": 85 } }] }
+  ]
+ }
+}
