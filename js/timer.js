@@ -3,6 +3,7 @@ import { state } from './state.js';
 import { setTimerText, showEndScreen, toast } from './ui.js';
 import { formatTime } from './utils.js';
 import { GOAL, STAR_TIMES } from './config.js';
+import { playSound, stopMusic } from './audio.js';
 
 // Called every frame from main.js with dt = seconds since the last frame
 export function updateTimer(dt) {
@@ -24,6 +25,8 @@ export function checkGoal() {
 export function endGame() {
   if (state.over) return;                                          // only end once
   state.over = true;
+  stopMusic();
+  playSound('timeUp');
   // 3 stars if the goal was reached under 2:30, 2 under 4:00, 1 later, 0 if never
   const stars = state.goalTime === null ? 0 : 1 + STAR_TIMES.filter(t => state.goalTime <= t).length;
   showEndScreen({ score: state.score, goalTime: state.goalTime, stars });

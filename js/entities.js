@@ -3,6 +3,7 @@ import { scene, makeSprite, setFlip } from './engine.js';
 import { personTexture, dogTexture } from './sprites.js';
 import { collide, randomRoadPoint } from './world.js';
 import { rand } from './utils.js';
+import { playSound } from './audio.js';
 import { PLAYER_SPEED, PLAYER_SPRITE } from './config.js';
 import { loadSpriteSheet, createAnimator } from './animation.js';
 
@@ -13,7 +14,7 @@ const playerW = sheet ? playerH * sheet.frames[0].w / sheet.frames[0].h : 1.5;  
 const FACE = PLAYER_SPRITE.facing === 'left' ? -1 : 1;                           // flip if the art faces left
 
 export const player = {
-  x: 0, z: 10, dir: 1, face: '', w: playerW, h: playerH,   // face: '' = side view, '_down' = toward the camera, '_up' = away
+  x: 0, z: 10, dir: 1, face: '', stepTimer: 0, w: playerW, h: playerH,   // face: '' = side view, '_down' = toward the camera, '_up' = away
   sprite: makeSprite(sheet ? sheet.texture : personTexture('#e63946', '#1b1b1b', { cap: '#2a9d8f', pants: '#3a5a8c' }), playerW, playerH),
   anim: sheet ? createAnimator(sheet) : null,
 };
@@ -45,7 +46,9 @@ export function movePlayer(dt, time, input, stun) {
     player.z += iz * speed * dt;
     if (Math.abs(ix) > 0.1) player.dir = ix > 0 ? 1 : -1;   // face left or right by flipping the sprite
     collide(player, 0.55);
-  }
+    player.stepTimer -= dt;                              // a footstep sound every 0.3 s (slower when stunned)
+    if (player.stepTimer <= 0) { playSound('step'); player.stepTimer = stun > 0 ? 0.5 : 0.3; }
+  } else player.stepTimer = 0;                           // standing still: the next step sounds immediately
   if (moving) player.face = Math.abs(iz) > Math.abs(ix) * 1.2 ? (iz > 0 ? '_down' : '_up') : '';   // remember which way we face
   if (player.anim) {                                    // animation from the sprite sheet
     const base = moving ? 'walk' : 'idle';

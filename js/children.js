@@ -9,6 +9,7 @@ import { player } from './entities.js';
 import { state } from './state.js';
 import { toast, updateHud } from './ui.js';
 import { rand, pick } from './utils.js';
+import { playSound } from './audio.js';
 
 const kids = [];
 
@@ -90,6 +91,7 @@ export function updateChildren(dt, time) {
         k.mode = 'following';
         syncFollowing();
         toast(`Nahuli mo si ${k.name}! Iuwi mo na siya.`);
+        playSound('catchKid');
       }
     }
     k.sprite.position.set(k.x, 0.86 + (moving ? Math.abs(Math.sin(time * 13)) * 0.12 : 0), k.z);
