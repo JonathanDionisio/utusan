@@ -2,9 +2,10 @@
 <html lang="fil">
 <head>
   <meta charset="utf-8">
-  <title>Pabili Po!</title>
+  <title>Utusan</title>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/screens.css">
 </head>
 <body>
   <!-- HUD: score, errand money, timer and status text, updated by js/ui.js -->
@@ -12,6 +13,7 @@
   <button id="pauseBtn" class="alt" hidden>⏸</button>
   <button id="muteBtn" class="alt" hidden>🔊</button>
   <div id="toast" hidden></div>
+  <link rel="icon" type="image/png" href="./logo.png">
 
   <!-- Dialog box used for every conversation -->
   <div id="dlg" class="card" hidden>
@@ -25,30 +27,96 @@
     <button id="pay">Bilhin</button> <button id="refund" class="alt">Isauli</button> <button id="out" class="alt">Umalis</button>
   </div>
 
-  <!-- End screen: shown when the timer runs out. Save your score here. -->
-  <div id="end" hidden><div class="card">
-    <h1 id="endTitle"></h1><div id="stars"></div><p id="endText"></p>
-    <div id="saveBox"><input id="nameInput" maxlength="10" placeholder="Pangalan (hanggang 10)" autocomplete="off"> <button id="save">I-save</button></div>
-    <p id="saveMsg"></p>
-    <button id="again">Maglaro ulit</button> <button id="boardBtn2" class="alt">Scoreboard</button> <button id="menuBtn" class="alt">Menu</button>
-  </div></div>
-
   <button id="act" hidden></button>
   <div id="stick"><i id="knob"></i></div>
 
-  <!-- Main menu: the first thing you see -->
-  <div id="start"><div class="card"><h1>Pabili Po!</h1>
-    <p>Ikaw ang batang laging inuutusan sa kapitbahayan. Walang listahan, walang paalala sa screen. Pakinggan nang mabuti ang bilin at ulit-ulitin sa isip!</p>
-    <p><b>Kontrol:</b> WASD / arrow keys, <b>E</b> o Space para kausapin o pumasok, <b>Esc</b> para mag-pause. Sa phone: joystick at ang E sa itaas ng ulo mo.</p>
-    <p>Kumita ng pinakamaraming piso sa loob ng 5 minuto. Pulutin ang mga barya at iwasan ang aso, bully, kotse at motor. Abutin ang ₱300 nang mabilis para sa bituin!</p>
-    <button id="go">Maglaro</button> <button id="boardBtn" class="alt">Scoreboard</button></div></div>
+  <!-- End screen: shown when the timer runs out. Save your score here. -->
+  <div id="end" class="screen scrim" hidden>
+    <div class="panel end-panel">
+      <div class="confetti" id="confetti"></div>
+      <h2 id="endTitle"></h2>
+      <div id="stars"><i>★</i><i>★</i><i>★</i></div>
+      <p id="endText"></p>
+      <div class="stats">
+        <div><small>Pera</small><b id="endScore">₱0</b></div>
+        <div><small>Oras sa ₱300</small><b id="endGoal">—</b></div>
+        <div><small>Natapos na utos</small><b id="endChores">0</b></div>
+      </div>
+      <div id="saveBox">
+        <div class="name-row"><input id="nameInput" maxlength="10" placeholder="Pangalan mo" autocomplete="off"><button id="save">I-save</button></div>
+        <small id="nameCount">0/10</small>
+      </div>
+      <p id="saveMsg"></p>
+      <div class="actions"><button id="again">▶ Maglaro ulit</button><button id="boardBtn2" class="alt">🏆 Scoreboard</button><button id="menuBtn" class="alt">🏠 Menu</button></div>
+    </div>
+  </div>
 
-  <!-- Scoreboard and pause screens sit on top of everything else -->
-  <div id="board" hidden><div class="card"><h2>Scoreboard</h2>
-    <table><thead><tr><th>#</th><th>Pangalan</th><th>Pera</th><th>Oras sa ₱300</th></tr></thead><tbody id="boardBody"></tbody></table>
-    <button id="boardClose">Bumalik</button></div></div>
-  <div id="pause" hidden><div class="card"><h1>Naka-pause</h1><p>Nakatigil ang oras.</p>
-    <button id="resume">Ituloy (Esc)</button> <button id="quit" class="alt">Menu</button></div></div>
+  <!-- Pause screen -->
+  <div id="pause" class="screen scrim" hidden>
+    <div class="panel">
+      <div class="icon">⏸️</div><h2>Naka-pause</h2><p>Nakatigil ang oras at ang laro.</p>
+      <div class="stats"><div><small>Natitirang oras</small><b id="pauseTime">5:00</b></div><div><small>Pera</small><b id="pauseScore">₱0</b></div></div>
+      <div class="actions stack">
+        <button id="resume" class="big">▶ Ituloy (Esc)</button>
+        <button id="pauseMute" class="alt">Tunog: ON</button>
+        <button id="quit" class="alt">Bumalik sa Menu</button>
+        <div id="quitConfirm" hidden><p>Sigurado ka? Mawawala ang progress mo.</p><button id="quitYes">Oo, bumalik</button> <button id="quitNo" class="alt">Hindi</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main menu: a full-screen opaque scene, the first thing you see -->
+  <div id="start" class="screen">
+    <div class="sun"></div>
+    <i class="coin" style="--x:6%;--s:30px;--d:9s;--delay:-2s">₱</i><i class="coin" style="--x:16%;--s:22px;--d:12s;--delay:-7s">₱</i><i class="coin" style="--x:27%;--s:34px;--d:10s;--delay:-4s">₱</i><i class="coin" style="--x:38%;--s:24px;--d:13s;--delay:-9s">₱</i><i class="coin" style="--x:49%;--s:28px;--d:8s;--delay:-1s">₱</i><i class="coin" style="--x:60%;--s:36px;--d:11s;--delay:-6s">₱</i><i class="coin" style="--x:71%;--s:22px;--d:14s;--delay:-3s">₱</i><i class="coin" style="--x:82%;--s:30px;--d:9s;--delay:-8s">₱</i><i class="coin" style="--x:92%;--s:26px;--d:12s;--delay:-5s">₱</i>
+    <div class="menu-main">
+      <div><h1 class="logo" aria-label="UTUSAN"><span style="--i:0">P</span><span style="--i:1">a</span><span style="--i:2">b</span><span style="--i:3">i</span><span style="--i:4">l</span><span style="--i:5">i</span><span class="gap"></span><span style="--i:7">P</span><span style="--i:8">o</span><span style="--i:9">!</span></h1><p class="tagline">Pakinggan. Tandaan. Bilisan!</p></div>
+      <nav class="menu-buttons">
+        <button id="go" class="menu-btn primary">▶ Maglaro</button>
+        <button id="howBtn" class="menu-btn">Paano Maglaro</button>
+        <button id="boardBtn" class="menu-btn">Scoreboard</button>
+        <button id="aboutBtn" class="menu-btn">Tungkol sa Gumawa</button>
+      </nav>
+    </div>
+    <svg class="skyline" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true"><g fill="#7a4b94"><rect x="-20" y="70" width="70" height="130"/><polygon points="-24,70 15,53 54,70"/><rect x="55" y="124" width="84" height="76"/><polygon points="51,124 97,107 143,124"/><rect x="151" y="128" width="63" height="72"/><polygon points="147,128 182,99 218,128"/><rect x="219" y="125" width="65" height="75"/><polygon points="215,125 251,108 288,125"/><rect x="297" y="70" width="57" height="130"/><polygon points="293,70 325,36 358,70"/><rect x="358" y="93" width="86" height="107"/><polygon points="354,93 401,70 448,93"/><rect x="448" y="76" width="85" height="124"/><polygon points="444,76 490,47 537,76"/><rect x="539" y="123" width="84" height="77"/><polygon points="535,123 581,90 627,123"/><rect x="637" y="124" width="61" height="76"/><polygon points="633,124 667,102 702,124"/><rect x="707" y="95" width="56" height="105"/><polygon points="703,95 735,61 767,95"/><rect x="767" y="117" width="89" height="83"/><polygon points="763,117 811,84 860,117"/><rect x="866" y="101" width="70" height="99"/><polygon points="862,101 901,71 940,101"/><rect x="945" y="115" width="69" height="85"/><rect x="1029" y="125" width="65" height="75"/><polygon points="1025,125 1061,93 1098,125"/><rect x="1105" y="84" width="71" height="116"/><polygon points="1101,84 1140,66 1180,84"/><rect x="1181" y="104" width="82" height="96"/><polygon points="1177,104 1222,78 1267,104"/></g><g fill="#3b2466"><rect x="-20" y="107" width="87" height="93"/><polygon points="-24,107 23,89 71,107"/><rect x="26" y="138" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="30" y="155" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="49" y="154" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="83" y="152" width="85" height="48"/><rect x="149" y="173" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="97" y="162" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="183" y="121" width="100" height="79"/><polygon points="179,121 233,91 287,121"/><rect x="238" y="173" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="233" y="132" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="294" y="139" width="78" height="61"/><polygon points="290,139 333,108 376,139"/><rect x="313" y="173" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="380" y="129" width="64" height="71"/><polygon points="376,129 412,98 448,129"/><rect x="396" y="167" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="454" y="125" width="91" height="75"/><rect x="495" y="161" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="505" y="159" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="552" y="150" width="65" height="50"/><polygon points="548,150 584,127 621,150"/><rect x="572" y="160" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="589" y="165" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="574" y="169" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="621" y="107" width="65" height="93"/><polygon points="617,107 653,73 690,107"/><rect x="635" y="161" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="659" y="156" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="700" y="154" width="99" height="46"/><polygon points="696,154 749,121 803,154"/><rect x="756" y="170" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="756" y="165" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="810" y="109" width="96" height="91"/><polygon points="806,109 858,91 910,109"/><rect x="872" y="129" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="911" y="154" width="77" height="46"/><polygon points="907,154 949,120 992,154"/><rect x="951" y="165" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="997" y="157" width="95" height="43"/><polygon points="993,157 1044,135 1096,157"/><rect x="1051" y="169" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1035" y="172" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1049" y="174" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1097" y="98" width="63" height="102"/><rect x="1133" y="169" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1122" y="118" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1166" y="117" width="62" height="83"/><polygon points="1162,117 1197,86 1232,117"/><rect x="1182" y="160" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1173" y="140" width="9" height="11" fill="#ffd166" opacity=".85"/><rect x="1205" y="150" width="9" height="11" fill="#ffd166" opacity=".85"/></g></svg>
+  </div>
+
+  <!-- Panels opened from the menu (they sit on top of everything) -->
+  <div id="how" class="screen scrim" hidden>
+    <div class="panel wide">
+      <div class="icon">❓</div><h2>Paano Maglaro</h2>
+      <ol class="steps">
+        <li><b>Makinig.</b> Kausapin ang bahay na may “!”. Walang listahan sa screen, kaya ulit-ulitin sa isip ang bilin.</li>
+        <li><b>Bumili at maghatid.</b> Bilhin ang tamang bilang sa tamang tindahan. Puwedeng isauli ang mali.</li>
+        <li><b>Mag-ingat.</b> Iwasan ang aso, bully, kotse at motor. May mga saradong kalsada.</li>
+        <li><b>Mag-ipon.</b> Pulutin ang mga barya. Abutin ang ₱300 nang mabilis para sa bituin!</li>
+      </ol>
+      <div class="keys">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o mga arrow: gumalaw</span>
+        <span><kbd>E</kbd> o <kbd>Space</kbd>: kausapin / pumasok</span>
+        <span><kbd>Esc</kbd>: pause</span>
+        <span><kbd>M</kbd>: tunog</span>
+      </div>
+      <div class="actions"><button id="howClose">Bumalik</button></div>
+    </div>
+  </div>
+  <div id="about" class="screen scrim" hidden>
+    <div class="panel">
+      <div id="creatorAvatar" class="avatar"></div>
+      <h2 id="creatorName"></h2><div id="creatorRole" class="role"></div>
+      <p id="creatorBio"></p>
+      <div class="actions"><a id="creatorLink" class="btn" href="#" target="_blank" rel="noopener noreferrer">🌐 Bisitahin ang Portfolio</a></div>
+      <div id="creatorLinks" class="actions"></div>
+      <div class="actions"><button id="aboutClose" class="alt">Bumalik</button></div>
+    </div>
+  </div>
+  <div id="board" class="screen scrim" hidden>
+    <div class="panel wide">
+      <div class="icon"></div><h2>Scoreboard</h2>
+      <div class="board-wrap"><table><thead><tr><th>#</th><th>Pangalan</th><th>Pera</th><th>Oras sa ₱300</th></tr></thead><tbody id="boardBody"></tbody></table></div>
+      <div class="actions"><button id="boardClose">Bumalik</button></div>
+    </div>
+  </div>
 
   <!-- Three.js is loaded as a normal script and becomes the global THREE -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>

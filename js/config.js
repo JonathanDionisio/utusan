@@ -95,16 +95,28 @@ export const NPC_PORTRAITS = {
 // No file? A built-in synthesized sound plays instead, so the game is never silent.
 // volume: 0..1 for this sound.  jitter: random pitch change each time (makes repeated sounds feel natural).
 export const SOUNDS = {
-  click:    { file: 'sounds/click.mp3' },
-  hover:    { file: 'sounds/hover.mp3',     volume: 0.6 },
-  interact: { file: 'sounds/interact.mp3' },
-  step:     { file: 'sounds/step.mp3',      volume: 0.5, jitter: 0.15 },
-  dogBite:  { file: 'sounds/dog-bite.mp3' },
-  bullyHit: { file: 'sounds/bully-hit.mp3' },
-  carHit:   { file: 'sounds/car-hit.mp3' },
-  catchKid: { file: 'sounds/catch-kid.mp3' },
-  coin:     { file: 'sounds/coin.mp3',      jitter: 0.08 },
-  timeUp:   { file: 'sounds/time-up.mp3' },
+  click:    { file: 'sounds/click.wav' },
+  hover:    { file: 'sounds/hover.wav',     volume: 0.6 },
+  interact: { file: 'sounds/interact.wav' },
+  step:     { file: 'sounds/step.wav',      volume: 0.5, jitter: 0.15 },
+  dogBite:  { file: 'sounds/dog-bite.wav' },
+  bullyHit: { file: 'sounds/bully-hit.wav' },
+  carHit:   { file: 'sounds/car-hit.wav' },
+  catchKid: { file: 'sounds/catch-kid.wav' },
+  coin:     { file: 'sounds/coin.wav',      jitter: 0.08 },
+  timeUp:   { file: 'sounds/time-up.wav' },
 };
 export const MUSIC = { file: 'sounds/music.mp3', volume: 0.5 };       // background music (loops)
 export const AUDIO = { master: 0.8, sfx: 1, music: 0.5 };             // overall volume mixer, 0..1
+
+// ---------- about the creator (shown in the "Tungkol sa Gumawa" screen) ----------
+// Replace these placeholders with your own details.
+export const CREATOR = {
+  name: 'Jonathan AKA Togebisu',
+  role: 'Game Developer and Pixel Artist',
+  bio: 'Solo low level Game developer and a not very good pixel artist. Currently seeking for Game related experience, knowledge and opportunities',
+  portfolio: 'https://jonathandionisio.vercel.app/',   // your portfolio link (must start with http:// or https://)
+  links: [                             // optional extra links; delete the lines you do not need
+    // { label: 'GitHub', url: 'https://github.com/your-name' },
+  ],
+};
