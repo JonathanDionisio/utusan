@@ -1,13 +1,15 @@
 // sprites.js: the 2D artwork, drawn with canvas code instead of image files.
 import { makeTexture } from './engine.js';
 
-export function personTexture(shirt, hair, o = {}) {
-  return makeTexture(64, 96, g => {
+// Draws one person at horizontal offset ox, so several poses can sit side by side on one canvas
+function drawPerson(g, ox, shirt, hair, o) {
+  g.save(); g.translate(ox, 0);
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(32, 90, 18, 5, 0, 0, 7); g.fill();   // shadow
     g.fillStyle = o.pants || '#33415c'; g.fillRect(20, 62, 10, 26); g.fillRect(34, 62, 10, 26);   // legs
     g.fillStyle = '#d9c7a0'; g.fillRect(19, 85, 12, 4); g.fillRect(33, 85, 12, 4);                // tsinelas
-    g.fillStyle = shirt; g.fillRect(16, 34, 32, 32); g.fillRect(8, 36, 9, 24); g.fillRect(47, 36, 9, 24); // body + arms
-    g.fillStyle = o.skin || '#c68b59'; g.fillRect(8, 58, 9, 6); g.fillRect(47, 58, 9, 6);         // hands
+    g.fillStyle = shirt; g.fillRect(16, 34, 32, 32); g.fillRect(8, 36, 9, 24); if (!o.armUp) g.fillRect(47, 36, 9, 24); // body + arms
+    g.fillStyle = o.skin || '#c68b59'; g.fillRect(8, 58, 9, 6); if (!o.armUp) g.fillRect(47, 58, 9, 6);
+    if (o.armUp) { g.fillStyle = shirt; g.fillRect(47, 22, 9, 16); g.fillStyle = o.skin || '#c68b59'; g.fillRect(47, 14, 9, 8); }   // right arm raised (waving)         // hands
     g.beginPath(); g.arc(32, 22, 15, 0, 7); g.fill();                                              // head
     g.fillStyle = hair; g.beginPath(); g.arc(32, 19, 15, Math.PI, 0); g.fill();                    // hair
     if (o.cap) { g.fillStyle = o.cap; g.beginPath(); g.arc(32, 17, 15, Math.PI, 0); g.fill(); g.fillRect(30, 14, 22, 4); }
@@ -15,6 +17,18 @@ export function personTexture(shirt, hair, o = {}) {
     if (o.angry) { g.fillRect(23, 18, 8, 2.5); g.fillRect(35, 18, 8, 2.5); g.fillRect(27, 31, 10, 2); } // frown + eyebrows
     else g.fillRect(28, 30, 8, 2);                                                                  // mouth
     if (o.big) { g.fillStyle = '#fff'; g.fillRect(24, 42, 16, 3); }
+  g.restore();
+}
+
+export function personTexture(shirt, hair, o = {}) {
+  return makeTexture(64, 96, g => drawPerson(g, 0, shirt, hair, o));
+}
+
+// Two poses in one picture (arm down | arm up), used by the waving NPCs
+export function personSheetTexture(shirt, hair, o = {}) {
+  return makeTexture(128, 96, g => {
+    drawPerson(g, 0, shirt, hair, o);
+    drawPerson(g, 64, shirt, hair, { ...o, armUp: true });
   });
 }
 

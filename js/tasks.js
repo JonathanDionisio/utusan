@@ -2,17 +2,18 @@
 // A chore is plain data:
 //   { text, bonus?, bag?, advance?, steps: [ {kind:'give', building, items?} | {kind:'fetch', building, names} ] }
 // `advance` is the money the giver hands you for buying. `items` is what must be handed over.
+import { playSound } from './audio.js';
+import { allFollowing, clearChildren, spawnChildren } from './children.js';
+import { ADVANCE_SPARE, CHILD_NAMES, MAX_REPEATS, MAX_WRONG_HANDOVERS, PACKAGES, PRICE, REPEAT_LINES, UPSET_FRACTION, WRONG_LINES } from './config.js';
 import { makeSprite } from './engine.js';
+import { clearEnemies, spawnEnemy } from './entities.js';
 import { bangTexture } from './sprites.js';
-import { stores, houses, setBarricades, clearBarricades } from './world.js';
-import { spawnEnemy, clearEnemies } from './entities.js';
-import { spawnChildren, clearChildren, allFollowing } from './children.js';
-import { spawnVehicles, clearVehicles } from './vehicles.js';
 import { state } from './state.js';
-import { showDialog, showShop, setShopMessage, toast, updateHud } from './ui.js';
 import { checkGoal } from './timer.js';
-import { MAX_REPEATS, REPEAT_LINES, PACKAGES, CHILD_NAMES, PRICE, MAX_WRONG_HANDOVERS, WRONG_LINES, ADVANCE_SPARE, UPSET_FRACTION } from './config.js';
+import { setShopMessage, showDialog, showShop, toast, updateHud } from './ui.js';
 import { pick, rand } from './utils.js';
+import { clearVehicles, spawnVehicles } from './vehicles.js';
+import { clearBarricades, houses, setBarricades, stores } from './world.js';
 
 // ---------- the "!" marker ----------
 const mark = makeSprite(bangTexture, 1.8, 1.8);
@@ -78,7 +79,7 @@ function startTask(giver) {
   const task = generateTask(giver);
   state.task = task; state.stepIndex = 0; state.mistakes = 0; state.repeats = 0; state.bag = task.bag || '';
   mark.visible = false;
-  showDialog(giver.name, task.text, 'Sige po! (Aalis na)', () => {
+  showDialog(giver, task.text, 'Sige po! (Aalis na)', () => {
     if (task.advance) { state.errandCash = task.advance; state.errandSpent = 0; }   // the giver hands you money for buying (separate from your pesos)
     // Obstacles only start after the player closes the dialog
     setBarricades(2);
@@ -117,7 +118,7 @@ function finishTask(building, accepted = {}, upset = false) {
   const changeText = upset
     ? (takenBack ? ` Kukunin ko na ang ₱${takenBack} kong pambili.` : '')
     : (sukli ? ` Sa iyo na ang sukli na ₱${sukli}.` : '');
-  showDialog(building.name, upset
+  showDialog(building, upset
       ? `Hay naku, ang tagal na! Itong ${sentence(accepted)} na lang ang kukunin ko.${changeText} Heto ang konting barya. +₱${reward}`
       : `Salamat, iho!${changeText} Heto ang barya mo.${state.mistakes ? ' (Medyo nagkamali ka, kaya bawas.)' : ' Ang galing mo!'} +₱${reward}`,
     'Salamat po!');
@@ -130,7 +131,7 @@ function repeatInstruction(giver) {
   if (state.repeats >= MAX_REPEATS) { cancelTask(giver); return; }   // too many questions
   const opening = pick(REPEAT_LINES[state.repeats]);                 // angrier lines for later repeats
   state.repeats++;
-  showDialog(giver.name, opening + state.task.text, state.repeats >= MAX_REPEATS ? 'Opo, hindi na po ako makakalimot!' : 'Sige po!');
+  showDialog(giver, opening + state.task.text, state.repeats >= MAX_REPEATS ? 'Opo, hindi na po ako makakalimot!' : 'Sige po!');
 }
 
 function cancelTask(giver) {
@@ -140,7 +141,7 @@ function cancelTask(giver) {
   state.score -= fromScore; state.errandCash = 0; state.errandSpent = 0;
   state.task = null; state.bag = '';                                 // (items you already bought stay in your bag)
   clearBarricades(); clearEnemies(); clearChildren(); clearVehicles();
-  showDialog(giver.name, 'Naku, ang kulit-kulit mo na! Ako na lang ang gagawa.' + (back ? ` Kukunin ko na ang ₱${back} kong pambili.` : '') + ' Sa susunod, makinig kang mabuti!', 'Sorry po…');
+  showDialog(giver, 'Naku, ang kulit-kulit mo na! Ako na lang ang gagawa.' + (back ? ` Kukunin ko na ang ₱${back} kong pambili.` : '') + ' Sa susunod, makinig kang mabuti!', 'Sorry po…');
   newGiver();
   updateHud();
 }
@@ -182,7 +183,7 @@ function handOver(b, step) {
 
   if (!names.some(n => have(n) > 0)) {                               // brought nothing useful
     if (b === state.giver) repeatInstruction(b);                     // empty-handed at the giver = asking again
-    else showDialog(b.name, 'Ha? Wala ka namang dalang para sa akin.', 'Sorry po');
+    else showDialog(b, 'Ha? Wala ka namang dalang para sa akin.', 'Sorry po');
     return;
   }
   if (state.mistakes >= MAX_WRONG_HANDOVERS) {                       // too many wrong trips: take only what matches
@@ -197,16 +198,17 @@ function handOver(b, step) {
     : `kulang ang ${n.toLowerCase()}: ${have(n)} lang ang dala mo, dapat ${need[n]}`);
   const opening = WRONG_LINES[state.mistakes];
   state.mistakes++;
-  showDialog(b.name, `${opening}${problems.join('; ')}. Isauli mo sa tindahan ang mali at bilhin ang tamang bilang, tapos balik ka rito.`, 'Sige po');
+  showDialog(b, `${opening}${problems.join('; ')}. Isauli mo sa tindahan ang mali at bilhin ang tamang bilang, tapos balik ka rito.`, 'Sige po');
 }
 
 // ---------- what pressing E does ----------
 export function handleInteract(b) {
   if (state.paused || !b) return;
+  playSound('interact');
   if (b.store) { showShop(b, SHOP); return; }
   if (!state.task) {
     if (b === state.giver) startTask(b);
-    else showDialog(b.name, 'Magandang araw! Wala akong ipapabili ngayon.', 'Sige po');
+    else showDialog(b, 'Magandang araw! Wala akong ipapabili ngayon.', 'Sige po');
     return;
   }
   const step = state.task.steps[state.stepIndex];
@@ -215,5 +217,5 @@ export function handleInteract(b) {
     if (step.kind === 'fetch') { if (allFollowing()) finishTask(b); else repeatInstruction(b); return; }
   }
   if (b === state.giver) repeatInstruction(b);
-  else showDialog(b.name, 'Ha? Wala naman akong inaasahang padala. Baka ibang bahay ang pinunta mo.', 'Sorry po');
+  else showDialog(b, 'Ha? Wala naman akong inaasahang padala. Baka ibang bahay ang pinunta mo.', 'Sorry po');
 }

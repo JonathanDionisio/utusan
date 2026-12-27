@@ -51,3 +51,9 @@ th:nth-child(n+3),td:nth-child(n+3){text-align:right}
 #saveBox{margin:10px 0}
 #saveMsg{font-weight:700;min-height:22px}
 #pauseBtn{position:fixed;right:10px;top:calc(10px + env(safe-area-inset-top,0px));padding:6px 12px;font-size:18px}
+#dlg{display:flex;gap:12px;align-items:flex-end}
+#dlgBody{flex:1;min-width:0}
+.portrait{flex:none;border:2px solid var(--line);border-radius:12px;background-color:rgba(127,127,127,.18);background-repeat:no-repeat;image-rendering:pixelated}
+#who{display:inline-block;background:var(--acc);color:#fff;padding:2px 10px;border-radius:8px}
+#shopHead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+#shopHead h3{margin:0}

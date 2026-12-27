@@ -25,6 +25,12 @@ If something looks like an old version, hard-refresh once (Ctrl+Shift+R) or use 
 | models/houses.glb | The 3D house designs (6 houses in one file) |
 | js/models.js | Loads the .glb, splits it into houses, merges meshes |
 | js/lib/GLTFLoader.js | Three.js helper that reads .glb files |
+| js/animation.js | Plays Aseprite sprite-sheet animations |
+| sprites/player.png + player.json | The player's sprite sheet (placeholder: replace with your Aseprite export) |
+| js/npc.js | NPC people and their 3 idle animations (one shared base class) |
+| js/portraits.js | NPC face pictures beside the dialogue box and in shops |
+| js/audio.js | All sound: playSound('name'), music, mute (works with or without sound files) |
+| sounds/ | Optional sound files (see sounds/README.md) |
 | js/world.js | Buildings, barricades, collision |
 | js/entities.js | Player, dogs, bullies: movement and chasing |
 | js/children.js | Children you must fetch: they flee, follow, and escape |

@@ -10,14 +10,18 @@
   <!-- HUD: score, errand money, timer and status text, updated by js/ui.js -->
   <div id="hud"><div id="sc">₱0</div><div id="cash" hidden></div><div id="timer">⏱ 5:00</div><small>Layunin: ₱300</small><div id="stat"></div><div id="bag"></div></div>
   <button id="pauseBtn" class="alt" hidden>⏸</button>
+  <button id="muteBtn" class="alt" hidden>🔊</button>
   <div id="toast" hidden></div>
 
   <!-- Dialog box used for every conversation -->
-  <div id="dlg" class="card" hidden><b id="who"></b><p id="txt"></p><button id="ok">Sige po!</button></div>
+  <div id="dlg" class="card" hidden>
+    <div id="portrait" class="portrait"></div>
+    <div id="dlgBody"><b id="who"></b><p id="txt"></p><button id="ok">Sige po!</button></div>
+  </div>
 
   <!-- Shop window -->
   <div id="shop" class="card" hidden>
-    <h3 id="shn"></h3><div id="lst"></div><p id="shw"></p><p id="shm"></p>
+    <div id="shopHead"><div id="shopPortrait" class="portrait"></div><h3 id="shn"></h3></div><div id="lst"></div><p id="shw"></p><p id="shm"></p>
     <button id="pay">Bilhin</button> <button id="refund" class="alt">Isauli</button> <button id="out" class="alt">Umalis</button>
   </div>
 

@@ -2,7 +2,9 @@
 import { BARRICADE_SPOTS, HOUSE_COLORS, HOUSE_NAMES, STORES } from './config.js';
 import { addPlane, makeSprite, mat, scene } from './engine.js';
 import { loadHouseDesigns } from './models.js';
-import { personTexture, signTexture } from './sprites.js';
+import { createNpc } from './npc.js';
+import { nextPortrait } from './portraits.js';
+import { signTexture } from './sprites.js';
 import { clamp, pick, rand } from './utils.js';
 
 // Map layout: 3 x 3 blocks. Each block is 24 wide, 14 deep and holds two buildings side by side.
@@ -45,7 +47,7 @@ function buildBuilding(p, n) {
   const name = isStore ? def.name : HOUSE_NAMES[houseIndex++];
   const frontZ = p.z + 6.03;
   let doorX = p.x, signY = 3.2;                     // a model's door is not always in the middle
-  let awningY = 2.5, awningW = 6.4;                 // the store awning is sized to the door when a model is used
+  
   let top = 5;                                      // height of the building, used to place the "!" marker above it
   let footprint = { x0: p.x - width / 2, x1: p.x + width / 2, z0: p.z - depth / 2, z1: p.z + depth / 2 };   // collision rectangle
 
@@ -54,8 +56,7 @@ function buildBuilding(p, n) {
     const placed = placeHouse(design, p);
     doorX = placed.doorX;
     signY = placed.doorTop + 0.8;
-    awningY = placed.doorTop + 0.15;                // just above this model's door
-    awningW = 4;
+  
     top = placed.height;
     footprint = placed.footprint;                   // collide with the real house, not the whole slot, so gaps between houses are walkable
   } else {                                          // simple box building, used only if the model failed to load
@@ -79,22 +80,20 @@ function buildBuilding(p, n) {
     addPlane(1.1, 1.1, 0xbfe6ff, p.x - 2.3, 2.3, frontZ);
     addPlane(1.1, 1.1, 0xbfe6ff, p.x + 2.3, 2.3, frontZ);
   }
-  if (isStore) {
-    const awning = new THREE.Mesh(new THREE.BoxGeometry(awningW, 0.25, 1.6), mat(design ? def.color : 0xd62828));   // model stores: awning in the store's color
-    awning.position.set(doorX, awningY, p.z + 6.8);
-    scene.add(awning);
-  }
+ 
 
   // 2D sign and a 2D person standing by the door
   const signColor = '#' + (isStore ? def.color : 0x888888).toString(16).padStart(6, '0');
-  makeSprite(signTexture(name, signColor), 6.2, 1.03).position.set(p.x, signY, frontZ + 0.1);
-  const shirt = pick(['#e63946', '#457b9d', '#2a9d8f', '#f4a261', '#9d4edd', '#ffb703']);
-  const skin = pick(['#c68b59', '#d9a066', '#a8693a']);
-  makeSprite(personTexture(shirt, pick(['#222', '#3b2a1a', '#555']), { pants: '#444', skin }), 1.5, 2.25)
-    .position.set(doorX + 1.9, 1.12, p.z + 7.5);
+  makeSprite(signTexture(name, signColor), 8, 1.03).position.set(p.x, signY, frontZ + 0.1);
+  const look = {                                  // colors for the NPC sprite (and the drawn fallback portrait)
+    shirt: pick(['#e63946', '#457b9d', '#2a9d8f', '#f4a261', '#9d4edd', '#ffb703']),
+    hair: pick(['#222', '#3b2a1a', '#555']),
+    skin: pick(['#c68b59', '#d9a066', '#a8693a']),
+  };
+  createNpc(doorX + 1.9, p.z + 6.5, look);          // idle animation comes from npc.js
 
   colliders.push(footprint);
-  return { name, store: def, x: doorX, doorZ: p.z + 7.2, top };  // x/doorZ = where the player stands to interact
+  return { name, store: def, x: doorX, doorZ: p.z + 7.2, top, look, portrait: nextPortrait(name) };  // x/doorZ = where the player stands to interact
 }
 
 // 3x3 city blocks, each with two buildings side by side, in random order
